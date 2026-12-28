@@ -1,6 +1,8 @@
 <div align="center">
 
-# ⚡ FUEL
+<img src="assets/banner.jpg" alt="FUEL — Local-First AI Token Telemetry & Optimization" width="100%" />
+
+<br />
 
 ### Real-Time Token Telemetry, Cost Analytics & Pre-Context Optimization for AI Coding Agents
 

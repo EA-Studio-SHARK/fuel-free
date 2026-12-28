@@ -1,6 +1,8 @@
 <div align="center">
 
-# ⚡ FUEL
+<img src="assets/banner.jpg" alt="FUEL — 面向 AI 编程智能体的本地实时 Token 监控与省费基础设施" width="100%" />
+
+<br />
 
 ### 面向 AI 编程智能体的本地实时 Token 监控、成本分析与上下文省费基础设施
 
