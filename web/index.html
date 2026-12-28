@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta property="csp-nonce">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FUEL</title>
+  <link rel="stylesheet" href="dsh-fuel/styles.css">
+  <link rel="stylesheet" href="dsh-fuel/glass.css">
+  <link rel="stylesheet" href="dsh-fuel/spend.css">
+  <script type="module" src="dsh-fuel/panel.js"></script>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand">
+        <svg data-glass-skip viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+          <path fill="currentColor" d="M1 25 11 5h6L7 25zm9 0L20 5h6L16 25zm9 0 7-14h6l-7 14Z"/>
+        </svg>FUEL
+      </div>
+      <nav id="tabs" aria-label="FUEL"></nav>
+      <div class="controls">
+        <span id="status" role="status"></span>
+        <div id="pro-control"></div>
+        <div id="settings-control"></div>
+        <div id="locale-control"></div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="page-head">
+      <div class="heading"><h1 id="title"></h1><span id="fixture" role="note" hidden></span></div>
+      <div id="filters" hidden><select id="route" hidden></select><div id="model-list"></div><div id="periods"></div></div>
+      <div class="scope" id="scope" hidden><label for="session" id="session-label"></label><select id="session"></select>
+        <label for="turn" id="turn-label"></label><select id="turn"></select></div>
+    </div>
+    <section id="content" aria-labelledby="title" aria-live="off"></section>
+  </main>
+</body>
+</html>

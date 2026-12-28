@@ -1,0 +1,41 @@
+{
+  "name": "dsh-fuel",
+  "version": "1.0.0",
+  "description": "FUEL Free · Open-source local AI Token monitor, forecast, cache analytics and flame graph for DeepSeek Harness",
+  "type": "module",
+  "exports": {
+    ".": "./dist/plugin.js",
+    "./client": "./web/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "web",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": "0.2.2-rc.5 || 0.3.0-rc.1 || 0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "scripts": {
+    "build": "tsc && node scripts/parser.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  }
+}
