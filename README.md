@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="assets/banner.jpg" alt="FUEL — Local-First AI Token Telemetry & Optimization" width="100%" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg" />
+  <img src="assets/banner-light.svg" alt="FUEL — Local-First AI Token Telemetry &amp; Optimization" width="100%" />
+</picture>
 
 <br />
 

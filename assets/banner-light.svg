@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="FUEL — Local-First AI Token Telemetry &amp; Optimization">
+  <defs>
+    <radialGradient id="glowLight" cx="32%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#3964fe" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="gridLight" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#dbe1eb" stroke-width="1" stroke-opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="420" rx="24" fill="#ffffff"/>
+  <rect width="1280" height="420" rx="24" fill="url(#gridLight)"/>
+  <rect width="1280" height="420" rx="24" fill="url(#glowLight)"/>
+  <rect x="1" y="1" width="1278" height="418" rx="23" fill="none" stroke="#dbe1eb" stroke-width="2"/>
+  <g transform="translate(260 118)">
+    <g transform="translate(0 18) scale(4.6)">
+      <path fill="#3964fe" d="M1 25 11 5h6L7 25zm9 0L20 5h6L16 25zm9 0 7-14h6l-7 14Z"/>
+    </g>
+    <text x="182" y="114" fill="#151517" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',Helvetica,Arial,sans-serif" font-size="112" font-weight="800" letter-spacing="-4">FUEL</text>
+    <text x="186" y="164" fill="#606f84" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Inter',Helvetica,Arial,sans-serif" font-size="25" font-weight="500" letter-spacing="-0.2">Local-First AI Token Telemetry &amp; Cost Optimization</text>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="FUEL Logo">
+  <rect width="128" height="128" rx="28" fill="#151517"/>
+  <rect x="1.5" y="1.5" width="125" height="125" rx="26.5" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="3"/>
+  <g transform="translate(22 24) scale(2.625)">
+    <path fill="#3964fe" d="M1 25 11 5h6L7 25zm9 0L20 5h6L16 25zm9 0 7-14h6l-7 14Z"/>
+  </g>
+</svg>
