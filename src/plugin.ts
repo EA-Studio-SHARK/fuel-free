@@ -46,7 +46,7 @@ function send(res: ServerResponse, status: number, body: string | Buffer, type: 
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
     'Cross-Origin-Resource-Policy': 'same-origin',
-    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'",
+    'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'",
     'Referrer-Policy': 'no-referrer',
   })
   res.end(body)
@@ -83,6 +83,7 @@ function registerWeb(ctx: Parameters<Parameters<Context['inject']>[1]>[0], engin
   for (const [path, file, type] of [
     ['', 'index.html', 'text/html'],
     ['/styles.css', 'styles.css', 'text/css'],
+    ['/contact-qr.png', 'contact-qr.png', 'image/png'],
     ['/summary.js', 'summary.js', 'text/javascript'],
     ['/panel.js', 'panel.js', 'text/javascript'],
     ['/glass.js', 'glass.js', 'text/javascript'],
@@ -90,7 +91,7 @@ function registerWeb(ctx: Parameters<Parameters<Context['inject']>[1]>[0], engin
   ]) {
     const content = readFileSync(new URL('../web/' + file, import.meta.url))
     register(path, (req, res) => req.method === 'GET'
-      ? send(res, 200, content, type + '; charset=utf-8') : json(res, 405, { error: 'method' }))
+      ? send(res, 200, content, (type.startsWith('image/') ? type : type + '; charset=utf-8')) : json(res, 405, { error: 'method' }))
   }
 
   let upgradedInfo: { version: string; tier: string; org: string | null } | null = null

@@ -1536,7 +1536,7 @@ function downloadFile(filename, content, type) {
 function buildAnonymizedReport(data) {
   return {
     exportedAt: new Date().toISOString(),
-    edition: 'FUEL Free 1.0.0',
+    edition: 'FUEL Free 1.0.1',
     note: 'Anonymized local telemetry summary only. Zero prompts, source code, or credentials included.',
     mode: data.settings.mode,
     retentionDays: data.settings.retentionDays,
@@ -1647,7 +1647,7 @@ function settingsView(data) {
   const totalSessions = data.sessions?.length ?? 0
   const editionLabel = (licenseState?.upgraded || licenseState?.pendingTicket?.tier)
     ? t('FUEL Pro Installed (Restart Harness) · 1.0.0', 'FUEL Pro 已安装（等待重启生效）· 1.0.0')
-    : t('FUEL Free · 1.0.0', 'FUEL Free 免费版 · 1.0.0')
+    : t('FUEL Free · 1.0.1', 'FUEL Free 免费版 · 1.0.1')
   const overviewBar = add(el('section', null, 'settings-hero'),
     add(el('div', null, 'settings-hero-left'),
       add(el('div', null, 'settings-hero-title'), el('strong', editionLabel)),
@@ -2173,7 +2173,7 @@ function proView(data) {
   ]
   const tTotals = data.activity?.totals
   const copyFeedback = el('small', '', 'save-status')
-  const installCmd = 'dsh plugin --profile desktop add ./dsh-fuel-free-1.0.0.tgz'
+  const installCmd = 'dsh plugin --profile desktop add ./dsh-fuel-free-1.0.1.tgz'
   const detailsIsland = island('pro-details', t('Compare features and review upgrade steps','功能对比与升级步骤'),
     add(el('div', null, 'pro-compare'), table([t('Capability', '功能维度'), 'Free', 'Pro', 'Enterprise'], rows)),
     add(el('div', null, 'upgrade-steps'),
@@ -2199,6 +2199,15 @@ function proView(data) {
         el('p',t('Compare equal work including retries.','在相同起点用新会话执行同一任务。验收通过后，比较含重试在内的总 Token 和实际账单。命中次数不能换算成省下的钱。')),
         copyFeedback)))
 
+  const qr = el('img', null, 'contact-qr')
+  qr.src = 'dsh-fuel/contact-qr.png'
+  qr.alt = t('Contact us QR code', '联系我们二维码')
+  qr.loading = 'lazy'
+  const contactBox = island('contact-qr', t('Contact us · Scan the QR code', '联系我们 · 扫描二维码'),
+    add(el('div', null, 'contact-body'), qr,
+      el('p', t('Questions about Free, Pro or Enterprise? Scan to contact us.', 'Free、Pro 或企业版咨询，请扫码联系我们。'))))
+  contactBox.classList.add('contact-box')
+  licBox.append(contactBox)
   return [subHead, cards, add(el('div', null, 'sub-bottom'), licBox, detailsIsland)]
 }
 

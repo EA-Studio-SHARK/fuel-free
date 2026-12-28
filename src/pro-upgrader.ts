@@ -28,7 +28,7 @@ export const TRUSTED_LICENSE_PUBLIC_KEYS = [CLOUD_LICENSE_PUBLIC_KEY_PEM, DEFAUL
 export const DEFAULT_LICENSE_SERVER_URL = 'https://fuel-license-server.hhdyhv2023.workers.dev'
 
 // Optional purchase / contact page opened when users click "Buy Pro".
-export const DEFAULT_BUY_PRO_URL = ''
+export const DEFAULT_BUY_PRO_URL = 'https://wzyp.cn/item/ndxawq'
 
 export interface VerifiedTicket {
   active: boolean
@@ -222,7 +222,7 @@ export async function activateAndAutoUpgradePro(opts: {
     actRes = await fetch(`${serverUrl}/api/v1/activate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code, machineId, pluginVersion: opts.pluginVersion || '1.0.0', platform: process.platform }),
+      body: JSON.stringify({ code, machineId, pluginVersion: opts.pluginVersion || '1.0.1', platform: process.platform }),
       signal: AbortSignal.timeout(15_000),
     })
   } catch {

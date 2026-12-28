@@ -70,11 +70,11 @@
 
 当前 [package.json](package.json) 声明支持的 Harness 版本为 `0.2.2-rc.5`、`0.3.0-rc.1` 和 `0.3.0-rc.4`。
 
-1. 从 [GitHub Releases](https://github.com/EA-Studio-SHARK/fuel-free/releases/latest) 下载 `dsh-fuel-free-1.0.0.tgz`。如果下载的是其他版本，请替换下方文件名。
+1. 从 [GitHub Releases](https://github.com/EA-Studio-SHARK/fuel-free/releases/latest) 下载 `dsh-fuel-free-1.0.1.tgz`。如果下载的是其他版本，请替换下方文件名。
 2. 关闭 DeepSeek Harness，在安装包所在目录打开 PowerShell，执行以下命令。
 
 ```powershell
-dsh plugin --profile desktop add ./dsh-fuel-free-1.0.0.tgz
+dsh plugin --profile desktop add ./dsh-fuel-free-1.0.1.tgz
 ```
 
 3. 重启 DeepSeek Harness，打开左侧 **FUEL**。在设置中核对模型费率，照常完成一次开发，再看会话分析里的用量和费用。
@@ -106,6 +106,8 @@ npm pack
 | 19 种服务商与本地接口预设，集中管理自有 API Key | — | ✓ |
 | `fuel/auto` 自动选模型，提供省钱、均衡、质量三档及离线模拟 | — | ✓ |
 | 中文配置手册与一对一接入指导 | — | ✓ |
+
+**[购买 FUEL Pro（¥199 永久买断）](https://wzyp.cn/item/ndxawq)。** 自动发货，一码一台。
 
 **Pro 一码一台，软件一次付费。** 模型调用另行计费。可先在离线模拟器查看模型选择结果，再决定是否启用自动路由。
 

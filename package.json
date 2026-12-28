@@ -1,6 +1,6 @@
 {
   "name": "dsh-fuel",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "FUEL Free · Open-source local AI Token monitor, forecast, cache analytics and flame graph for DeepSeek Harness",
   "type": "module",
   "exports": {

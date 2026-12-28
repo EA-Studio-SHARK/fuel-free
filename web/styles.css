@@ -892,3 +892,8 @@ input.input-invalid{border-color:#dc2626 !important;box-shadow:0 0 0 2px color-m
   border-radius: 10px;
   resize: vertical;
 }
+
+.contact-box { margin-top: 1rem; }
+.contact-box summary { cursor: pointer; font-weight: 600; }
+.contact-body { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; padding-top: .75rem; }
+.contact-qr { width: 180px; max-width: 100%; height: auto; border-radius: 8px; background: #fff; }

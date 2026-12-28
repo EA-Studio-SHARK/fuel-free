@@ -70,11 +70,11 @@ We gave DeepSeek Harness the same feature request in a **390-file MkDocs 1.6.1 p
 
 Harness versions listed in [package.json] include `0.2.2-rc.5`, `0.3.0-rc.1` and `0.3.0-rc.4`.
 
-1. Download `dsh-fuel-free-1.0.0.tgz` from [GitHub Releases](https://github.com/EA-Studio-SHARK/fuel-free/releases/latest). If you download a newer version, substitute its filename below.
+1. Download `dsh-fuel-free-1.0.1.tgz` from [GitHub Releases](https://github.com/EA-Studio-SHARK/fuel-free/releases/latest). If you download a newer version, substitute its filename below.
 2. Close DeepSeek Harness. Open PowerShell in the download folder and run the following command.
 
 ```powershell
-dsh plugin --profile desktop add ./dsh-fuel-free-1.0.0.tgz
+dsh plugin --profile desktop add ./dsh-fuel-free-1.0.1.tgz
 ```
 
 3. Restart DeepSeek Harness and open **FUEL** in the sidebar. Check your rates in Settings, complete a normal coding task, and review the session breakdown.
@@ -107,7 +107,7 @@ The locally built archive uses the npm package name. Close Harness and run `dsh 
 | Automatic model selection via `fuel/auto` with Economy, Balanced, and Quality modes and an offline simulator | — | ✓ |
 | Chinese setup guide and one-on-one onboarding | — | ✓ |
 
-**One perpetual Pro license covers one device.** Model usage is billed separately. Preview routing choices in the offline simulator before enabling automatic routing.
+**[Buy FUEL Pro (¥199 one-time)](https://wzyp.cn/item/ndxawq).** Automatic code delivery. One perpetual Pro license covers one device. Model usage is billed separately. Preview routing choices in the offline simulator before enabling automatic routing.
 
 Already have a code? Open **Upgrade** in FUEL, paste your code, and select **Verify & Auto-Upgrade to Pro**. Once the online device activation and package verification finish, restart Harness.
 
