@@ -11,14 +11,21 @@ import { FuelStore } from './store.js'
  * verification, the closed-source Pro package is fetched over a 60s signed URL,
  * SHA-256 verified, and installed automatically into the active Harness profile.
  */
+export const CLOUD_LICENSE_PUBLIC_KEY_PEM = [
+  '-----BEGIN PUBLIC KEY-----',
+  'MCowBQYDK2VwAyEABb5pxE+6VjPIU1hZKXDPgc6htCRkbpKop2qnSgBYWc8=',
+  '-----END PUBLIC KEY-----',
+].join('\n')
+
 export const DEFAULT_LICENSE_PUBLIC_KEY_PEM = [
   '-----BEGIN PUBLIC KEY-----',
   'MCowBQYDK2VwAyEAwmGahlJ2t837EGS7AtPfp8SXJy9etIYrW+viKQ7xKkc=',
   '-----END PUBLIC KEY-----',
 ].join('\n')
 
-// Replace with your deployed Cloudflare Workers URL before publishing to GitHub.
-export const DEFAULT_LICENSE_SERVER_URL = 'https://fuel-license-server.workers.dev'
+export const TRUSTED_LICENSE_PUBLIC_KEYS = [CLOUD_LICENSE_PUBLIC_KEY_PEM, DEFAULT_LICENSE_PUBLIC_KEY_PEM]
+
+export const DEFAULT_LICENSE_SERVER_URL = 'https://fuel-license-server.hhdyhv2023.workers.dev'
 
 // Optional purchase / contact page opened when users click "Buy Pro".
 export const DEFAULT_BUY_PRO_URL = ''
@@ -86,9 +93,18 @@ export function verifyTicket(
 
   let ok = false
   try {
-    const pubKey = createPublicKey(options.publicKeyPem ?? DEFAULT_LICENSE_PUBLIC_KEY_PEM)
+    const keyPems = options.publicKeyPem ? [options.publicKeyPem] : TRUSTED_LICENSE_PUBLIC_KEYS
     const sigBuf = Buffer.from(sigB64, 'base64url')
-    ok = sigBuf.length === 64 && sigBuf.toString('base64url') === sigB64 && verify(null, Buffer.from(payloadB64, 'utf8'), pubKey, sigBuf)
+    if (sigBuf.length === 64 && sigBuf.toString('base64url') === sigB64) {
+      for (const pem of keyPems) {
+        try {
+          if (verify(null, Buffer.from(payloadB64, 'utf8'), createPublicKey(pem), sigBuf)) {
+            ok = true
+            break
+          }
+        } catch {}
+      }
+    }
   } catch { ok = false }
   if (!ok) return { ...empty, reason: 'invalid_signature' }
 
@@ -224,7 +240,7 @@ export async function activateAndAutoUpgradePro(opts: {
 
   // Step 2: Verify returned Ed25519 machine-bound ticket offline
   const verified = verifyTicket(actBody.ticket, {
-    publicKeyPem: opts.publicKeyPem ?? process.env.DSH_FUEL_LICENSE_PUBKEY ?? DEFAULT_LICENSE_PUBLIC_KEY_PEM,
+    publicKeyPem: opts.publicKeyPem ?? process.env.DSH_FUEL_LICENSE_PUBKEY ?? undefined,
     machineId,
   })
   if (!verified.active) {
