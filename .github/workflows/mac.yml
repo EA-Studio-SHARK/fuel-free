@@ -1,0 +1,31 @@
+name: FUEL macOS candidate
+on:
+  push:
+    branches: [codex/fuel-macos-116]
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Keychain migration and cross-process access
+        run: node --test tests/credentials.test.mjs
+      - name: Package and verify
+        run: bash scripts/macos/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FUEL-macOS-universal
+          path: out/mac/*
+          if-no-files-found: error
+          retention-days: 14
+      - name: Plugin regression suite
+        run: node --test tests/*.test.mjs

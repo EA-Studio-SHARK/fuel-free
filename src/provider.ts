@@ -186,7 +186,8 @@ export class RelayStore {
     const raw = this.store.setting<SavedRelay[]>(RELAYS_KEY)
     const rows = Array.isArray(raw) ? raw.filter(r => r && typeof r.id === 'string' && typeof r.chatUrl === 'string') : []
     const decoded = rows.map(r => ({ ...r, apiKey: openCredential(r.apiKey) }))
-    if (process.platform === 'win32' && rows.some(r => r.apiKey && !r.apiKey.startsWith('dpapi:v1:'))) this.persist(decoded)
+    const scheme = process.platform === 'darwin' ? 'keychain:v1:' : process.platform === 'win32' ? 'dpapi:v1:' : null
+    if (scheme && rows.some(r => r.apiKey && !r.apiKey.startsWith(scheme))) this.persist(decoded)
     return decoded
   }
 

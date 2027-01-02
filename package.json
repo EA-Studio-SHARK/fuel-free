@@ -1,6 +1,6 @@
 {
   "name": "dsh-fuel",
-  "version": "1.1.5",
+  "version": "1.1.6-rc.1",
   "description": "FUEL • Free local usage, cost management, tool controls, personal REUSE and optional BYOK for DeepSeek Harness",
   "type": "module",
   "exports": {
@@ -64,6 +64,7 @@
     "LICENSE",
     "CHANGELOG.md",
     "dist/credentials.js",
+    "dist/fuel-keychain",
     "CONTRIBUTING.md",
     "SECURITY.md",
     "dist/public-pricing.js",
@@ -84,7 +85,7 @@
     }
   },
   "scripts": {
-    "build": "tsc && node scripts/parser.mjs",
+    "build": "tsc && node scripts/parser.mjs && node scripts/mac-helper.mjs",
     "test": "npm run build && node --test tests/*.test.mjs",
     "prepack": "npm run build"
   },

@@ -6,30 +6,32 @@ import {FuelStore} from '../dist/store.js'
 import {RelayStore} from '../dist/provider.js'
 
 const win = process.platform === 'win32'
+const supported = win || process.platform === 'darwin'
+const scheme = win ? 'dpapi:v1:' : 'keychain:v1:'
 const plain = 'sk-synthetic-credential-qa-only-1257'
 function freshOpen(value) {
   return execFileSync(process.execPath, ['--input-type=module', '-e',
     "import {openCredential} from './dist/credentials.js';let s='';for await(const c of process.stdin)s+=c;process.stdout.write(openCredential(s))"],
     {cwd:process.cwd(),input:value,encoding:'utf8',windowsHide:true,stdio:['pipe','pipe','pipe']})
 }
-test('credential protection round trip works in a fresh process and does not store the original secret', {skip:!win}, () => {
+test('credential protection round trip works in a fresh process and does not store the original secret', {skip:!supported}, () => {
   const value=protectCredential(plain)
-  assert.match(value,/^dpapi:v1:/)
+  assert.ok(value.startsWith(scheme))
   assert.ok(!value.includes(plain))
   assert.equal(freshOpen(value),plain)
   assert.equal(openCredential(value),plain)
 })
-test('corrupted protected credential fails closed', {skip:!win}, () => {
-  assert.throws(()=>freshOpen('dpapi:v1:AAAA'))
+test('corrupted protected credential fails closed', {skip:!supported}, () => {
+  assert.throws(()=>freshOpen(scheme+'AAAA'))
 })
-test('legacy plaintext is migrated and subsequent relay writes preserve encryption', {skip:!win}, () => {
+test('legacy plaintext is migrated and subsequent relay writes preserve encryption', {skip:!supported}, () => {
   const db=new FuelStore(':memory:')
   try {
     const relays=new RelayStore(db)
     const first=relays.save({id:'synthetic',name:'Synthetic QA',baseUrl:'https://example.com/v1',apiKey:plain,defaultModel:'qa-model',models:['qa-model','second-model']})
     const assertProtected=()=>{
       const stored=db.setting('provider.relays.v1')
-      assert.ok(stored.every(r=>r.apiKey.startsWith('dpapi:v1:')))
+      assert.ok(stored.every(r=>r.apiKey.startsWith(scheme)))
       assert.ok(!JSON.stringify(stored).includes(plain))
       assert.equal(relays.get(first.id).apiKey,plain)
     }
@@ -44,6 +46,6 @@ test('legacy plaintext is migrated and subsequent relay writes preserve encrypti
     relays.addCustomModel(first.id,'third-model');assertProtected()
     relays.save({id:first.id,name:'Renamed QA',baseUrl:'https://example.com/v1'});assertProtected()
     assert.ok(!JSON.stringify(relays.publicList()).includes(plain))
-    assert.ok(!JSON.stringify(relays.publicList()).includes('dpapi:v1:'))
+    assert.ok(!JSON.stringify(relays.publicList()).includes(scheme))
   } finally {db.close()}
 })
