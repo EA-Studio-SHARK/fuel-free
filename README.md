@@ -1,19 +1,14 @@
 <div align="center">
 
-# FUEL
+<img src="assets/cover-en.png" width="100%" alt="FUEL · Token usage and cost management for DeepSeek Harness">
 
-### Free, open-source usage and cost management for DeepSeek Harness
+**[Download for Windows x64](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe)**　 ·　 [Guide](docs/user-guide.zh.md)　 ·　 [Community](https://qm.qq.com/q/CSPSaYGIpi)　 ·　 [简体中文](README.zh.md)
 
-See token usage, cache activity and estimated costs. Locate expensive turns and optionally trim verbose tool output.
+FUEL is a free, open-source plugin for DeepSeek Harness. Track tokens, cache usage and estimated costs by session, find expensive turns and trim long tool outputs.
 
-**Free personal features · MIT licensed · No purchase or activation**
-
-[简体中文](README.zh.md) · [User guide (Chinese)](docs/user-guide.zh.md) · [Privacy and service status (Chinese)](docs/privacy-and-services.zh.md) · [Third-party notices](docs/third-party-notices.md)
-
-**[Download Windows x64 installer](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe)** · [Full ZIP](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Windows.zip) · [Checksums](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/SHA256SUMS.txt)
+[Full ZIP](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Windows.zip) · [Checksums](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/SHA256SUMS.txt) · [MIT license](LICENSE) · [Privacy and service status (Chinese)](docs/privacy-and-services.zh.md) · [Third-party notices](docs/third-party-notices.md)
 
 </div>
-
 
 ## What you can do
 
@@ -27,6 +22,10 @@ See token usage, cache activity and estimated costs. Locate expensive turns and 
 | Can I continue previous work? | The personal REUSE Engine helps organize and reuse evidence. Revalidate changed files or inputs. |
 
 Personal features are free. Joining a community, buying a service, recharging or holding an enterprise license is not required. Enterprise governance source and historical materials remain separate.
+
+![FUEL overview with synthetic data](docs/screenshots/overview.png)
+
+*Preview with synthetic usage in an isolated environment.*
 
 ## Windows installation
 
@@ -92,10 +91,6 @@ Join **AnyAll FUEL community**, QQ group **1139782541**. Formal support and paid
 FUEL is an independent third-party plugin, not an official DeepSeek product. The main project uses the [MIT License](LICENSE); third-party notices and licenses are included.
 
 [First-use guide (Chinese)](docs/first-use.zh.md) · [Report an issue](https://github.com/EA-Studio-SHARK/fuel-free/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
-
-Actual isolated host UI with explicitly labelled synthetic data, not a real invoice.
-
-![FUEL overview — synthetic data](docs/screenshots/overview.png)
 
 [Pricing provenance and applicability (Chinese)](docs/pricing-evidence.zh.md)
 

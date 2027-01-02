@@ -1,19 +1,14 @@
 <div align="center">
 
-# FUEL
+<img src="assets/cover-zh.png" width="100%" alt="FUEL · DeepSeek Harness 用量与成本管理">
 
-### DeepSeek Harness 免费开源用量与成本管理工具
+**[下载 Windows x64 安装器](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe)**　 ·　 [使用指南](docs/user-guide.zh.md)　 ·　 [QQ 交流群](https://qm.qq.com/q/CSPSaYGIpi)　 ·　 [English](README.md)
 
-看清 Token、缓存和费用估算，找到高消耗回合，按需精简冗长工具输出。
+FUEL 是 DeepSeek Harness 的免费开源插件。按会话追踪 Token、缓存与预估费用，定位高消耗回合，按需精简工具输出。
 
-**个人功能免费 · MIT 开源 · 无购买或激活要求**
-
-[English](README.md) · [使用指南](docs/user-guide.zh.md) · [隐私与服务状态](docs/privacy-and-services.zh.md) · [第三方许可](docs/third-party-notices.md)
-
-**[下载 Windows x64 安装器](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe)** · [完整 ZIP](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Windows.zip) · [校验值](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/SHA256SUMS.txt)
+[完整 ZIP](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Windows.zip) · [校验值](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/SHA256SUMS.txt) · [MIT 许可](LICENSE) · [隐私与服务状态](docs/privacy-and-services.zh.md) · [第三方许可](docs/third-party-notices.md)
 
 </div>
-
 
 ## 能帮你做什么
 
@@ -27,6 +22,10 @@
 | 继续之前的工作？ | 个人 REUSE 引擎辅助整理和复用证据，输入或文件变化后重新验证。 |
 
 个人功能均免费，不以加群、充值、购买服务或企业授权作为使用条件。企业治理源码与历史材料独立保留。
+
+![FUEL 用量概览，使用模拟数据](docs/screenshots/overview.png)
+
+*隔离环境中的界面演示，使用模拟用量。*
 
 ## Windows 安装
 
@@ -92,10 +91,6 @@ npm pack
 FUEL 是独立第三方插件，非 DeepSeek 官方产品。主项目使用 [MIT](LICENSE)，第三方归属及许可随包保留。
 
 [首次使用与成本检查](docs/first-use.zh.md) · [反馈问题](https://github.com/EA-Studio-SHARK/fuel-free/issues) · [贡献指南](CONTRIBUTING.md) · [数据与密钥](SECURITY.md)
-
-实际隔离宿主界面，使用明确标记的模拟数据，非真实账单。
-
-![FUEL overview — synthetic data](docs/screenshots/overview.png)
 
 [价格来源与适用范围](docs/pricing-evidence.zh.md)
 
