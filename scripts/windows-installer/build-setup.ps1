@@ -46,7 +46,7 @@ foreach($name in 'LICENSE','docs/data-lifecycle.zh.md','docs/service-boundaries.
   $resources+="/resource:$root\$name,$name"
 }
 $compiler="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $compiler /nologo /target:winexe /platform:x64 /optimize+ "/out:$exe" "/win32icon:$ico" "/win32manifest:$PSScriptRoot\setup.manifest" @resources "$PSScriptRoot\Setup.cs"
+& $compiler /nologo /reference:System.Management.dll /target:winexe /platform:x64 /optimize+ "/out:$exe" "/win32icon:$ico" "/win32manifest:$PSScriptRoot\setup.manifest" @resources "$PSScriptRoot\Setup.cs"
 if ($LASTEXITCODE) {throw 'Build failed'}
 Remove-Item -LiteralPath $ico
 [IO.Directory]::Delete($tmp,$false)

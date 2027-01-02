@@ -28,7 +28,7 @@
 
 ## Windows 安装
 
-**拿到图形安装包时**，请保存工作、完全退出 Harness，双击 **FUEL-Free-1.1.3-Setup.exe**，阅读隐私与许可说明，选择「安装或升级」。看到成功提示后重新打开 Harness，在侧栏进入 FUEL。卸载也用同一个 EXE。此安装器为 Windows x64 本地构建，未签名，请核实来源和校验值。参阅[图文安装与故障指南（下载后打开 HTML）](docs/windows-setup.zh.html)。
+**拿到图形安装包时**，请保存工作，双击 **FUEL-Free-1.1.3-Setup.exe**，阅读隐私与许可说明，选择「退出并安装」或「安装或升级」。安装器会请求正常退出 Harness，等待结束后自动继续。看到成功提示后重新打开 Harness，在侧栏进入 FUEL。卸载也用同一个 EXE。此安装器为 Windows x64 本地构建，未签名，请核实来源和校验值。参阅[图文安装与故障指南（下载后打开 HTML）](docs/windows-setup.zh.html)。
 
 **手动安装备选方式**
 

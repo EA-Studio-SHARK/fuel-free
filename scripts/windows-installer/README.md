@@ -6,4 +6,4 @@ The WinForms front end uses the existing CLI scripts. Build from the repository 
 .\scripts\windows-installer\build-setup.ps1 -Package .\dsh-fuel-1.1.3.tgz -OutputDirectory "$PWD\out"
 ~~~
 
-The build checks the input SHA-256. The output is unsigned. Record the output hash for each build. Package name, digest, assembly metadata, installer allowlist and documentation must be reviewed together for new versions. Verify the embedded scripts, eight notices and TGZ before delivery. Test upgrades in a disposable profile. The normal GUI always targets desktop and refuses to close the host.
+The build checks the input SHA-256. The output is unsigned. Record the output hash for each build. Package name, digest, assembly metadata, installer allowlist and documentation must be reviewed together for new versions. Verify the embedded scripts, eight notices and TGZ before delivery. Test upgrades in a disposable profile. The normal GUI always targets desktop and offers a graceful, non-forced Windows Restart Manager shutdown of the identified desktop process after explicit user action.

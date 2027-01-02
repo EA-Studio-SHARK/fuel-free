@@ -1,5 +1,7 @@
 ﻿using System;
 using System.IO;
+using System.Management;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,8 +13,8 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 [assembly: AssemblyTitle("FUEL Free 安装助手")]
 [assembly: AssemblyProduct("FUEL Free")]
-[assembly: AssemblyVersion("1.1.3.1")]
-[assembly: AssemblyFileVersion("1.1.3.1")]
+[assembly: AssemblyVersion("1.1.3.2")]
+[assembly: AssemblyFileVersion("1.1.3.2")]
 
 class Setup : Form {
     const string Package="dsh-fuel-1.1.3.tgz";
@@ -22,7 +24,10 @@ class Setup : Form {
     readonly Button install, remove;
     readonly Label status;
     readonly ProgressBar bar;
-    bool busy;
+    bool busy,waiting,cancelWait;
+    CancellationTokenSource pendingQuit;
+    readonly Button closeButton;
+    readonly float scale;
     [STAThread] static void Main(){
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
@@ -37,37 +42,72 @@ class Setup : Form {
         Controls.Add(l);return l;
     }
     Button ActionButton(string s,int x,int y,int w,bool primary,EventHandler click){
-        var b=new Button{Text=s,Bounds=new Rectangle(x,y,w,38),FlatStyle=FlatStyle.Flat,BackColor=primary?Ink:Color.White,ForeColor=primary?Color.White:Blue,Cursor=Cursors.Hand};
+        var b=new Button{Text=s,Bounds=new Rectangle(x,y,w,44),FlatStyle=FlatStyle.Flat,BackColor=primary?Ink:Color.White,ForeColor=primary?Color.White:Blue,Cursor=Cursors.Hand};
         b.FlatAppearance.BorderSize=0; b.Click+=click;Controls.Add(b);return b;
     }
     public Setup(){
-        AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
+        AutoScaleMode=AutoScaleMode.None;
         SuspendLayout();
-        Text="FUEL Free  ·  安装助手";Icon=Icon.ExtractAssociatedIcon(App.Location);
-        Font=new Font("Microsoft YaHei UI",14,GraphicsUnit.Pixel);
-        BackColor=Color.White;ClientSize=new Size(548,462);FormBorderStyle=FormBorderStyle.FixedSingle;
+        Text="FUEL Free  ·  安装助手"; Icon=Icon.ExtractAssociatedIcon(App.Location);
+        Font=new Font("Microsoft YaHei UI",16,GraphicsUnit.Pixel);
+        BackColor=Color.White;FormBorderStyle=FormBorderStyle.FixedSingle;
         MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;AutoScroll=true;
-        Controls.Add(new PictureBox{Bounds=new Rectangle(30,26,48,48),Image=new Icon(Icon,48,48).ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom});
-        TextAt("FUEL Free",92,22,210,32,23,Ink,true);
-        TextAt("DeepSeek Harness 插件   /   1.1.3",93,56,360,23,13,Gray,false);
-        TextAt("免费开源",444,36,90,26,15,Blue,true);
-        foreach(int y in new[]{96,290,392})Controls.Add(new Panel{Bounds=new Rectangle(30,y,488,1),BackColor=Color.FromArgb(228,230,235)});
-        TextAt("安装前须知",28,114,305,28,17,Ink,true);
-        TextAt("先保存工作并完全退出 Harness。安装器会校验插件包，备份指定配置与 FUEL 数据，再更新当前用户的 desktop 配置。",29,151,492,50,14,Gray,false);
-        TextAt("用量与设置主要保存在本机，备份可能含密钥，请妥善保管。模型调用由服务商计费。安装无需激活或加入 QQ 群。",29,204,492,48,14,Gray,false);
-        ActionButton("隐私与开源声明",18,247,125,false,delegate{Documents();});
-        ActionButton("安装与故障帮助",150,247,128,false,delegate{HelpPage();});
-        status=TextAt("准备就绪。点击安装后将检查宿主状态。",29,312,492,52,14,Ink,false);
-        bar=new ProgressBar{Bounds=new Rectangle(30,368,488,4),Style=ProgressBarStyle.Marquee,Visible=false}; Controls.Add(bar);
-        remove=ActionButton("卸载插件",18,406,90,false,delegate{if(MessageBox.Show(this,"仅移除 desktop 中的 FUEL 插件，保留历史和备份。继续吗？","卸载 FUEL",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes)Run(true);});
-        ActionButton("关闭",287,406,80,false,delegate{Close();});
-        install=ActionButton("安装或升级",375,406,143,true,delegate{Run(false);});
-        FormClosing+=delegate(object sender,FormClosingEventArgs e){if(busy && e.CloseReason==CloseReason.UserClosing){e.Cancel=true;status.Text="正在处理，请等待操作完成后再关闭。";}};
+        Controls.Add(new PictureBox{Bounds=new Rectangle(32,25,52,52),Image=new Icon(Icon,128,128).ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom});
+        TextAt("FUEL Free",99,19,260,37,26,Ink,true);
+        TextAt("DeepSeek Harness 插件   /   1.1.3",100,57,375,27,15,Gray,false);
+        TextAt("免费开源",490,37,98,29,17,Blue,true);
+        foreach(int y in new[]{98,300,404})Controls.Add(new Panel{Bounds=new Rectangle(32,y,568,1),BackColor=Color.FromArgb(228,230,235)});
+        TextAt("安装前须知",29,114,305,32,20,Ink,true);
+        TextAt("安装器会校验插件包，备份指定配置和 FUEL 数据，再更新当前用户的 desktop 配置。",30,151,572,52,16,Gray,false);
+        TextAt("用量和设置主要保存在本机。备份可能含密钥，请妥善保管。模型调用由服务商计费。安装无需激活或加群。",30,207,572,52,16,Gray,false);
+        ActionButton("隐私与开源声明",18,255,148,false,delegate{Documents();});
+        ActionButton("安装与故障帮助",170,255,148,false,delegate{HelpPage();});
+        status=TextAt("",29,324,574,60,16,Ink,false);
+        bar=new ProgressBar{Bounds=new Rectangle(32,384,568,5),Style=ProgressBarStyle.Marquee,Visible=false};Controls.Add(bar);
+        remove=ActionButton("卸载插件",18,421,105,false,delegate{
+            bool running=Running();
+            if(MessageBox.Show(this,(running?"请先保存工作，确认后将请求退出 Harness。\n":"")+"移除 desktop 中的 FUEL 插件，保留历史和备份。继续吗？","卸载 FUEL",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes)Run(true,running);
+        });
+        closeButton=ActionButton("关闭",310,421,112,false,delegate{if(waiting)CancelWait();else Close();});
+        install=ActionButton("安装或升级",434,421,166,true,delegate{Run(false,install.Text=="退出并安装");});
+        FormClosing+=delegate(object sender,FormClosingEventArgs e){if(busy && e.CloseReason==CloseReason.UserClosing){e.Cancel=true;if(waiting)CancelWait();else status.Text="正在处理，请等待操作完成后再关闭。";}};
+        var area=Screen.PrimaryScreen.WorkingArea;
+        using(var g=Graphics.FromHwnd(IntPtr.Zero))scale=Fit(g.DpiX,area.Width,area.Height);
+        ApplyScale(scale);
+        Ready();
         ResumeLayout(true);
+    }
+    static float Fit(float dpi,int width,int height){
+        return Math.Max(1f,Math.Min(dpi/96f,Math.Min((width-48)/632f,(height-100)/486f)));
+    }
+    void ApplyScale(float k){
+        ClientSize=new Size((int)(632*k),(int)(486*k));
+        var fonts=new Dictionary<Control,Font>();
+        foreach(Control c in Controls)fonts[c]=c.Font;
+        Font=new Font(Font.FontFamily,16*k,GraphicsUnit.Pixel);
+        foreach(Control c in Controls){
+            var f=fonts[c];var r=c.Bounds;
+            c.Font=new Font(f.FontFamily,f.Size*k,f.Style,GraphicsUnit.Pixel);
+            c.Bounds=Rectangle.Round(new RectangleF(r.X*k,r.Y*k,r.Width*k,r.Height*k));
+        }
+    }
+    static bool Running(){
+        var hosts=Process.GetProcessesByName("DeepSeek Harness");
+        foreach(var p in hosts)p.Dispose();
+        return hosts.Length!=0;
+    }
+    void Ready(){
+        bool running=Running();
+        install.Text=running?"退出并安装":"安装或升级";
+        status.Text=running?"Harness 正在运行。请先保存工作，点击「退出并安装」后，安装器会请求正常退出并自动继续。":"准备就绪。安装完成后，在 Harness 侧栏打开 FUEL。";
+    }
+    void CancelWait(){
+        cancelWait=true;pendingQuit.Cancel();closeButton.Enabled=false;
+        status.Text="已取消后续操作。已发出的退出请求无法撤回，请稍候。";
     }
     void Documents(){
         string[] files={"docs/data-lifecycle.zh.md","docs/service-boundaries.zh.md","LICENSE","docs/third-party-notices.md","docs/LiquidGlass-MIT.txt","docs/model-fingerprint-MIT.txt","dist/parser/LICENSE.txt","dist/parser/ThirdPartyNoticeText.txt"};
-        using(var f=new Form{Text="FUEL  ·  隐私与开源声明",Width=740,Height=560,StartPosition=FormStartPosition.CenterParent,Font=Font,Icon=Icon}){
+        using(var f=new Form{Text="FUEL  ·  隐私与开源声明",Width=(int)(650*scale),Height=(int)(490*scale),StartPosition=FormStartPosition.CenterParent,Font=Font,Icon=Icon}){
             var list=new ComboBox{Dock=DockStyle.Top,DropDownStyle=ComboBoxStyle.DropDownList};
             list.Items.AddRange(new[]{"隐私与数据留存","服务与费用边界","FUEL  ·  MIT","第三方声明清单","Liquid Glass  ·  MIT","模型指纹  ·  MIT","TypeScript  ·  许可","TypeScript  ·  第三方声明"});
             var body=new TextBox{Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,Dock=DockStyle.Fill,BackColor=Color.White};
@@ -76,29 +116,85 @@ class Setup : Form {
         }
     }
     void HelpPage(){
-        MessageBox.Show(this,"1. 安装官方 DeepSeek Harness，首次打开后正常退出，检查系统托盘。\n\n2. 以日常 Windows 用户运行本程序，选择「安装或升级」。不要同时运行其他安装脚本。\n\n3. 完成后重新打开 Harness，在侧栏进入 FUEL，检查版本、历史和设置。无需发送模型请求。\n\n找不到宿主？请检查官方安装路径。遇到失败，请先保留 .dsh 下的 fuel-backups 目录（自定义 DSH_HOME 时在该目录下）。不要公开备份或密钥。\n\n帮助与反馈  ·  QQ 群 1139782541","FUEL  ·  安装帮助");
+        MessageBox.Show(this,"1. 安装官方 DeepSeek Harness，请先保存工作。\n\n2. 以日常 Windows 用户运行本程序，选择「安装或升级」或「退出并安装」。若仍在等待，右键托盘图标选择退出。不要同时运行其他安装脚本。\n\n3. 完成后重新打开 Harness，在侧栏进入 FUEL，检查版本、历史和设置。无需发送模型请求。\n\n找不到宿主？请检查官方安装路径。遇到失败，请先保留 .dsh 下的 fuel-backups 目录（自定义 DSH_HOME 时在该目录下）。不要公开备份或密钥。\n\n帮助与反馈  ·  QQ 群 1139782541","FUEL  ·  安装帮助");
     }
-    async void Run(bool uninstall){
+    async void Run(bool uninstall,bool allowQuit){
+        if(busy)return;
         busy=true;install.Enabled=remove.Enabled=false;bar.Visible=true;status.ForeColor=Ink;
-        status.Text="正在检查宿主、备份和处理插件，请稍候…";
         try{
+            if(Running()){
+                if(!allowQuit){Ready();return;}
+                waiting=true;cancelWait=false;closeButton.Text="取消等待";
+                status.Text="正在请求 Harness 正常退出。退出后会自动继续，无需再次点击。";
+                pendingQuit=new CancellationTokenSource();
+                var token=pendingQuit.Token;
+                var quit=Task.Run(delegate{RequestQuit(token);});
+                for(int i=0;!cancelWait && (Running() || !quit.IsCompleted);i++){
+                    if(i==10)status.Text="正在等待 Harness 退出。若仍在后台，请右键任务栏右下角的 Harness 托盘图标，选择「退出」。";
+                    if(i>=240){pendingQuit.Cancel();Ready();status.Text="等待超时，未更改插件。请检查是否有未保存的任务或其他正在使用 Harness 的会话。";return;}
+                    await Task.Delay(500);
+                }
+                if(cancelWait){Ready();status.Text="已取消，未更改插件。";return;}
+            }
+            waiting=false;closeButton.Text="关闭";closeButton.Enabled=false;
+            status.Text="正在检查宿主、备份和处理插件，请稍候…";
             await Task.Run(delegate{Execute(uninstall);});
+            install.Text="安装或升级";
             status.ForeColor=Color.FromArgb(16,112,76);
-            status.Text=uninstall?"已卸载插件，保留历史与备份。可关闭此窗口。":"已安装 FUEL Free 1.1.3。请重新打开 Harness，在侧栏进入 FUEL，核对版本、历史与设置。";
+            status.Text=uninstall?"已卸载插件，保留历史与备份。可关闭此窗口。":"已安装 FUEL Free 1.1.3。重新打开 Harness，在侧栏进入 FUEL，核对版本、历史与设置。";
         }catch(Exception e){
+            if(Running()){Ready();return;}
             status.ForeColor=Color.Firebrick;
-            status.Text=e.Message.Length<75?e.Message:"操作未完成，请查看错误详情并保留备份。";
-            if(e.Message.Length>=75)MessageBox.Show(this,e.Message,"FUEL  ·  操作未完成",MessageBoxButtons.OK,MessageBoxIcon.Warning);
-        }finally{busy=false;install.Enabled=remove.Enabled=true;bar.Visible=false;}
+            status.Text=e.Message.Length<58?e.Message:"操作未完成，请查看错误详情并保留备份。";
+            if(e.Message.Length>=58)MessageBox.Show(this,e.Message,"FUEL  ·  操作未完成",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+        }finally{if(pendingQuit!=null){pendingQuit.Dispose();pendingQuit=null;}waiting=busy=false;closeButton.Text="关闭";closeButton.Enabled=install.Enabled=remove.Enabled=true;bar.Visible=false;}
+    }
+    // Restart Manager: register only the verified desktop process by PID and creation time.
+    // No force flag, service or file registrations, and no process termination fallback.
+    [StructLayout(LayoutKind.Sequential)] struct Target {public int pid;public System.Runtime.InteropServices.ComTypes.FILETIME birth;}
+    [DllImport("rstrtmgr.dll",CharSet=CharSet.Unicode)]static extern int RmStartSession(out uint handle,uint flags,StringBuilder key);
+    [DllImport("rstrtmgr.dll")]static extern int RmRegisterResources(uint handle,uint files,IntPtr names,uint count,Target[] apps,uint services,IntPtr serviceNames);
+    [DllImport("rstrtmgr.dll")]static extern int RmShutdown(uint handle,uint flags,IntPtr callback);
+    [DllImport("rstrtmgr.dll")]static extern int RmEndSession(uint handle);
+    static void RequestQuit(CancellationToken token){
+        try{
+            string expected=Path.Combine(HostDirectory(),"DeepSeek Harness.exe");
+            int session=Process.GetCurrentProcess().SessionId;
+            Target? target=null;
+            using(var query=new ManagementObjectSearcher("SELECT ProcessId,ParentProcessId,CommandLine FROM Win32_Process WHERE Name='DeepSeek Harness.exe'"))
+            using(var rows=query.Get()){
+                var ids=new HashSet<uint>();
+                foreach(ManagementObject row in rows)ids.Add((uint)row["ProcessId"]);
+                foreach(ManagementObject row in rows){
+                    var cmd=row["CommandLine"] as string;
+                    if(ids.Contains((uint)row["ParentProcessId"]) || String.IsNullOrEmpty(cmd) || cmd.Contains("--type=") || cmd.Contains("--expose-internals") || cmd.Contains("cli.js"))continue;
+                    using(var p=Process.GetProcessById((int)(uint)row["ProcessId"])){
+                        if(p.SessionId!=session || !String.Equals(p.MainModule.FileName,expected,StringComparison.OrdinalIgnoreCase))continue;
+                        if(target.HasValue)return;
+                        long time=p.StartTime.ToFileTimeUtc();
+                        target=new Target{pid=p.Id,birth=new System.Runtime.InteropServices.ComTypes.FILETIME{dwLowDateTime=(int)time,dwHighDateTime=(int)(time>>32)}};
+                    }
+                }
+            }
+            if(!target.HasValue || token.IsCancellationRequested)return;
+            uint handle;
+            if(RmStartSession(out handle,0,new StringBuilder(33))!=0)return;
+            try{
+                if(RmRegisterResources(handle,0,IntPtr.Zero,1,new[]{target.Value},0,IntPtr.Zero)==0 && !token.IsCancellationRequested)
+                    RmShutdown(handle,0,IntPtr.Zero);
+            }finally{RmEndSession(handle);}
+        }catch(Exception){ /* Unknown or inaccessible target: wait for manual exit. */ }
+    }
+    static string HostDirectory(){
+        foreach(var root in new[]{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs"),Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)}){
+            var path=Path.Combine(root,"DeepSeek Harness");
+            if(File.Exists(Path.Combine(path,@"resources\runtime\cli\bin\dsh.cmd")))return path;
+        }
+        throw new Exception("未找到官方 Harness。请安装官方桌面版，非标准路径请使用手动安装包。");
     }
     static void Execute(bool uninstall){
-        if(Process.GetProcessesByName("DeepSeek Harness").Length!=0)throw new Exception("请先保存工作并完全退出 DeepSeek Harness（包括系统托盘），再重试。");
-        string cli=null;
-        foreach(var root in new[]{Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs"),Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles)}){
-            var path=Path.Combine(root,@"DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd");
-            if(File.Exists(path)){cli=path;break;}
-        }
-        if(cli==null)throw new Exception("未找到官方 Harness。请安装官方桌面版，非标准路径请使用手动安装包。");
+        if(Running())throw new Exception("请完全退出 DeepSeek Harness。");
+        var cli=Path.Combine(HostDirectory(),@"resources\runtime\cli\bin\dsh.cmd");
         var dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"Fuel-"+Guid.NewGuid().ToString("N"))).FullName;
         var locks=new List<FileStream>();
         try{
