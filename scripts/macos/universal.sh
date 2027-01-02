@@ -12,4 +12,4 @@ xcrun lipo -create "$tmp/arm64" "$tmp/x86_64" -output "$out"
 chmod 755 "$out"
 codesign --force --sign - "$out"
 codesign --verify --strict "$out"
-xcrun lipo -verify_arch arm64 x86_64 "$out"
+xcrun lipo "$out" -verify_arch arm64 x86_64

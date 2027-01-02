@@ -1,0 +1,35 @@
+#!/bin/bash
+set -euo pipefail
+dir=$(mktemp -d)
+export DSH_HOME="$dir/test profile"
+profile="$DSH_HOME/profiles/desktop"
+mkdir -p "$profile/dsh-fuel" "$dir/tools"
+cp scripts/macos/manage.sh "$dir/tools/"
+echo history > "$profile/dsh-fuel/keep"
+echo '{}' > "$profile/package.json"
+echo fixture > "$dir/tools/plugin.tgz"
+(cd "$dir/tools" && shasum -a 256 plugin.tgz >plugin.sha256)
+cat > "$dir/dsh" <<'EOF'
+#!/bin/bash
+set -eu
+[[ "$1 $2 $3" == "plugin --profile desktop" ]] || exit 1
+case "$4" in
+add) test -f "$5"; echo "dsh-fuel@1.1.6-rc.1" > "$DSH_HOME/state";;
+remove) test "$5" = dsh-fuel; echo "other" > "$DSH_HOME/state";;
+list) if [[ -f "$DSH_HOME/state" ]]; then cat "$DSH_HOME/state"; else echo 'other'; fi;;
+*) exit 2;;
+esac
+EOF
+chmod +x "$dir/dsh"
+manage(){ bash "$dir/tools/manage.sh" "$1" "$dir/dsh"; }
+manage add
+manage add
+manage remove
+test "$(cat "$profile/dsh-fuel/keep")" = history
+test "$(find "$DSH_HOME/fuel-backups" -name complete | wc -l | tr -d ' ')" = 3
+echo bad >> "$dir/tools/plugin.tgz"
+if manage add; then exit 1; else test "$?" = 13; fi
+ln -s "$dir" "$profile/dsh-fuel-personal"
+if manage remove; then exit 1; else test "$?" = 12; fi
+test "$(cat "$DSH_HOME/state")" = other
+echo 'Fixture install, upgrade, remove, history, checksum and symlink checks passed.'
