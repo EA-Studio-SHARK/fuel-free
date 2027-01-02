@@ -1,11 +1,10 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/fuel-dark.png">
-    <img src="assets/fuel-light.png" width="174" alt="FUEL">
-  </picture>
-  <p><strong>在 DeepSeek Harness 里，按会话查看 Token 用量与预估费用。</strong></p>
-  <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe"><img src="assets/get-zh.png" width="194" alt="下载 Windows 版"></a>
-  <p><sub>Windows x64　·　免费开源　·　安装器未签名</sub></p>
+  <img src="assets/social-preview.png" width="100%" alt="FUEL — See where your tokens go.">
+  <p><strong>DeepSeek Harness 的免费开源用量与成本管理插件</strong></p>
+  <p>从一天的用量高峰追到具体回合，看清输入、缓存和输出各占多少。<br>在本机核对预估费用，按需精简重复的工具输出。</p>
+  <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe"><img src="assets/get-zh.png" width="194" alt="下载 Windows 版"></a>&nbsp;&nbsp;
+  <a href="#macos"><img src="assets/mac-zh.png" width="180" alt="macOS 安装指南"></a>
+  <p><sub>Windows x64 安装器未签名　·　macOS 手动安装，待实机验证</sub></p>
   <p><a href="README.md">English</a>　 ·　 <a href="docs/user-guide.zh.md">使用指南</a>　 ·　 <a href="https://anyall.cc/">官网</a>　 ·　 <a href="https://qm.qq.com/q/CSPSaYGIpi">QQ 交流群</a></p>
 </div>
 
@@ -13,15 +12,28 @@
 
 <p align="center"><sub>隔离环境中的 FUEL 实际界面，使用模拟数据。费用以服务商账单为准。</sub></p>
 
-## 从一次高消耗回合开始
+## 哪次操作用掉了最多 Token？
 
-**找到峰值。** 在「概览」选择时间范围，点击趋势图上的高点，筛出当天的会话。打开「会话分析」，查看哪一回合发出了最多输入，或生成了最长的回复。
+假如一次修复只改了两行代码，当天用量却翻了一倍，先从这三个地方查起。
 
-**看懂费用。** 两次调用的 Token 数相同，价格也可能不同。在「缓存分析」区分未缓存输入、缓存读写和输出，再按模型核对费率。缺失数据会显示为未知。
+1. **定位回合。** 在「概览」点趋势图的高点，筛出当天的会话。打开会话详情，看高消耗回合是传入了大量文件和日志，还是模型生成了长回复。
+2. **核对价格。** 在缓存页区分未缓存输入、缓存读取、缓存写入和输出，按模型核对相应费率。即使总量相同，费用也可能不同。
+3. **处理重复日志。** 如果每次跑测试都返回相似的长日志，在「API 路由 → 本地节流」选择「均衡」并保存。只用官方模型也能试，无需另配密钥。下次做相似任务时，同时比较用量、费用和测试结果。需要逐行排错时，关闭节流并查看完整输出。
 
-**选择要精简的内容。** 先观察工具输出，再按需开启长日志精简、重复读取控制或预算提醒。只用官方模型也能开启本地节流。有自己的 API 时，可在「API 路由」里模拟选路。跨会话接续工作可使用 REUSE 引擎，文件变化后需重新核验。
+> **为什么图里的缓存命中率是 70.8%，缓存读取却只占 64.6%？** 同样的 863,270 个缓存读取 Token，前者除以上报缓存信息的输入量，后者除以含输出的 1,337,320 个总 Token。两个百分比都不能直接换算成省下的钱。
+
+<details>
+<summary><strong>预算提醒、API 路由和 REUSE 引擎，什么时候用？</strong></summary>
+
+- **想控制开销** — 先核对币种和模型费率，再设置预算提醒。达到阈值后仍要留意服务商账单，提醒无法替你锁定账户支出。
+- **已有其他 API** — 先模拟选路，看请求会发往哪个端点和模型。确认服务商可信、价格合适后再发送真实请求。
+- **新会话继续旧任务** — 用 REUSE 引擎查找之前的分析线索。若相关文件发生变化，先核对当前内容再继续修改。
+
+</details>
 
 ## 安装与首次使用
+
+### Windows
 
 1. 打开一次 DeepSeek Harness 桌面版，保存手头的工作。
 2. [下载安装器](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe)，对照 [SHA-256 清单](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/SHA256SUMS.txt) 核验文件。运行后选择「安装或升级」或「退出并安装」。
@@ -30,7 +42,7 @@
 [完整 Windows 包与图文教程](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Windows.zip) · [首次使用指南](docs/first-use.zh.md) · [版本记录](https://github.com/EA-Studio-SHARK/fuel-free/releases)
 
 <details>
-<summary><strong>手动安装、卸载与恢复</strong></summary>
+<summary><strong>Windows · 手动安装、卸载与恢复</strong></summary>
 
 再次运行安装器，点左下角「卸载 FUEL」并确认。历史与备份会保留。升级前保存旧包和数据，自动备份仅覆盖指定范围。回退参见[操作指南](docs/user-guide.zh.md)。也可退出宿主，解压完整包并运行对应 BAT。
 
@@ -48,6 +60,24 @@ dsh plugin --profile desktop remove dsh-fuel
 ~~~
 
 </details>
+
+### macOS
+
+**实验性手动安装，尚未在 Mac 实机验证。** 当前提供 Harness 插件包，暂无 DMG 或 PKG。macOS 上 FUEL 会在本机数据库中明文保存自填 API 密钥，建议先只使用官方模型，不在 FUEL 里填写额外密钥。
+
+1. 启动一次 DeepSeek Harness 桌面版，保存工作，按 Command + Q 退出。升级前先备份数据。
+2. 将 [FUEL 1.1.5 插件包](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/dsh-fuel-1.1.5.tgz) 保存到「下载」，保留原文件名，无需解压。
+3. 在终端确认使用的是[桌面版提供的 dsh](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md#bundled-command-runtime)。若找不到命令，或使用的是 npm 安装的版本，请先按官方说明配置桌面版命令。以下命令仅在校验通过后安装。
+
+~~~sh
+cd "$HOME/Downloads" &&
+command -v dsh &&
+printf 'eaf89386b9ca07e3b22bb401bdb1b76cc396e97a105b5c1cbdba193e182fdb2f  dsh-fuel-1.1.5.tgz\n' | shasum -a 256 -c - &&
+dsh plugin --profile desktop add "$PWD/dsh-fuel-1.1.5.tgz" &&
+dsh plugin --profile desktop list
+~~~
+
+确认列表中有 `dsh-fuel`，重新打开 Harness，在侧栏找到 FUEL。卸载时先退出 Harness，再运行 `dsh plugin --profile desktop remove dsh-fuel` 并重新打开。
 
 <details>
 <summary><strong>兼容版本与源码构建</strong></summary>
