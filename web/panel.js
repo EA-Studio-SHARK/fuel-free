@@ -2468,14 +2468,11 @@ function periodControls() {
 function chrome() {
   document.documentElement.lang = zh ? 'zh-CN' : 'en'
   const narrow = matchMedia('(max-width:550px)').matches
-  const serviceHost=$('#services-control')
-  const serviceButton=serviceHost.querySelector('button')??el('button')
-  serviceButton.id='services-btn';serviceButton.type='button'
-  serviceButton.textContent=narrow?t('Community','社区'):t('Community & help','社区与帮助')
-  serviceButton.setAttribute('aria-label',t('Community & help','社区与帮助'))
-  if(tab===TAB_SERVICES) serviceButton.setAttribute('aria-current','page');else serviceButton.removeAttribute('aria-current')
-  serviceButton.onclick=()=>goTo(TAB_SERVICES)
-  if(!serviceButton.parentNode)serviceHost.append(serviceButton)
+  mountGlassButton($('#services-control'), narrow?t('Community','社区'):t('Community & help','社区与帮助'), {
+    id:'services-btn', size:'sm', className:'glass-set-btn glass-community-btn',
+    'aria-current':tab===TAB_SERVICES?'page':undefined,
+    'aria-label':t('Community & help','社区与帮助'), onClick:()=>goTo(TAB_SERVICES),
+  })
   mountGlassButton($('#settings-control'), t('Settings', '设置'), {
     id: 'settings-btn',
     size: 'sm',

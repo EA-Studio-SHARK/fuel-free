@@ -53,11 +53,11 @@ export function showWelcome({t, force = false}) {
   close.type = 'button'; close.autofocus = true; close.setAttribute('aria-label', t('Read later', '稍后阅读'))
   const dismiss = () => { dialog.close(); dialog.remove(); previousFocus?.focus?.() }
   close.onclick = dismiss
-  const title = make('h2', t('Welcome to FUEL', '欢迎使用 FUEL'))
+  const title = make('h2', t('Before you use FUEL', '使用 FUEL 前，请了解'))
   title.id = 'fuel-welcome-title'
   const intro = append(make('div', null, 'fuel-notice-head'),
-    make('span', 'FUEL / OPEN SOURCE', 'fuel-community-eyebrow'), close, title,
-    make('p', t('Your usage. Your costs. Your choice.', '看清用量与成本，选择由你掌握。')))
+    close, title,
+    make('p', t('Privacy, model costs and open-source licenses.', '隐私、模型费用与开源许可说明。')))
   const body = make('div', null, 'fuel-notice-body')
   const points = [
     [t('Free to use', '免费使用'), t('Personally maintained, MIT open source. No activation, payment or QQ membership required.', '个人维护，MIT 开源。无需激活、付费或加入QQ群。')],
@@ -66,7 +66,7 @@ export function showWelcome({t, force = false}) {
     [t('Keep credentials private', '保护好密钥和备份'), t('Windows database keys use current-user protection; external client files, old backups and other platforms can retain plaintext. Never post keys or private logs in public.', 'Windows 数据库密钥由当前系统用户保护；外部客户端文件、旧备份及其他系统可能保留明文。不要在群聊或公开反馈中上传密钥和私有日志。')],
   ]
   body.append(...points.map(([heading, text]) => append(make('section', null, 'fuel-notice-point'), make('h3', heading), make('p', text))))
-  body.append(append(make('div', null, 'fuel-notice-docs'), make('h3', t('Included notices & licenses', '随包说明与开源许可')), ...legalDocuments(t)))
+  body.append(append(make('details', null, 'fuel-notice-docs'), make('summary', t('Full notices & licenses · 8 documents', '完整说明与开源许可 · 8 项')), ...legalDocuments(t)))
   const status = make('p', '', 'fuel-notice-status'); status.setAttribute('role', 'status')
   const primary = make('button', t('Got it, open FUEL', '知道了，进入 FUEL'), 'fuel-community-primary')
   primary.type = 'button'
@@ -86,37 +86,39 @@ export function showWelcome({t, force = false}) {
   document.body.append(dialog); dialog.showModal(); dialog.scrollTop = 0
 }
 export function communityPage(t) {
-  const hero = make('section', null, 'fuel-community-hero')
-  hero.append(make('span', 'ANYALL × FUEL', 'fuel-community-eyebrow'),
-    make('h2', t('Build better. Spend with clarity.', '一起把 AI 用得更明白。')),
-    make('p', t('Free and open source. Ask questions, share workflows, and help shape what comes next.', '免费开源，持续改进。交流用法、反馈问题，一起打磨更好用的 FUEL。')),
-    append(make('div', null, 'fuel-community-actions'),
-      link(t('Explore AnyAll ↗', '探索 AnyAll 官网 ↗'), 'https://anyall.cc/', 'fuel-community-primary'),
-      link(t('View source ↗', '查看开源项目 ↗'), 'https://github.com/EA-Studio-SHARK/fuel-free', 'fuel-community-secondary')))
+  const resource = (title, description, href, onClick) => {
+    const row = href ? link('', href, 'fuel-help-row') : make('button', null, 'fuel-help-row')
+    if (!href) { row.type = 'button'; row.onclick = onClick }
+    row.append(append(make('span', null, 'fuel-help-row-copy'), make('strong', title), make('small', description)), make('span', href ? '↗' : '→', 'fuel-help-row-arrow'))
+    return row
+  }
+  const resources = append(make('section', null, 'fuel-community-card fuel-community-resources'),
+    make('h2', t('Help & resources', '使用帮助')),
+    resource(t('User guide', '使用指南'), t('Installation, rates, budgets and tool controls.', '安装、费率、预算和节流功能的使用方法。'), 'https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/user-guide.zh.md'),
+    resource(t('Report a problem', '问题反馈'), t('Check existing issues or submit a reproducible example.', '查看已知问题，或提交可复现的问题与建议。'), 'https://github.com/EA-Studio-SHARK/fuel-free/issues'),
+    resource(t('Privacy & open-source notices', '隐私与开源声明'), t('Local data, usage boundaries and bundled licenses.', '查看本机数据处理、使用边界与随包许可证。'), null, () => showWelcome({t, force: true})),
+    resource(t('AnyAll website', 'AnyAll 官网'), t('Project updates and related tools.', '了解项目动态和相关工具。'), 'https://anyall.cc/'),
+    resource(t('Source & contributions', '源码与贡献'), t('Browse the code and contribute improvements.', '查看源代码、提交改进或参与维护。'), 'https://github.com/EA-Studio-SHARK/fuel-free'))
   const qr = make('img', null, 'fuel-community-qr')
   qr.src = 'dsh-fuel/community-qq.jpg'; qr.width = 280; qr.height = 498
   qr.alt = t('AnyAll FUEL QQ group invitation, 1139782541', 'AnyAll FUEL交流群入群二维码，群号1139782541')
   qr.loading = 'eager'
-  const qrFrame = append(make('div', null, 'fuel-qr-frame'), qr)
   const qrStatus = make('p', '', 'fuel-notice-status'); qrStatus.setAttribute('role', 'status')
   qr.onerror = () => { qr.hidden = true; qrStatus.textContent = t('Image unavailable. Search QQ group 1139782541 instead.', '图片暂未加载，可在 QQ 搜索群号 1139782541。') }
-  const copy = make('button', t('Copy group number', '复制群号'), 'fuel-community-primary'); copy.type = 'button'
+  const copy = make('button', t('Copy number', '复制群号'), 'fuel-community-secondary'); copy.type = 'button'
   copy.onclick = async () => {
     try { await navigator.clipboard.writeText('1139782541'); qrStatus.textContent = t('Copied: 1139782541', '已复制：1139782541') }
     catch { qrStatus.textContent = t('Copy unavailable. Select the group number above to copy manually.', '暂时无法自动复制，请选中上方群号手动复制。') }
   }
   const group = append(make('section', null, 'fuel-community-card fuel-community-group'),
-    append(make('div', null, 'fuel-community-card-head'), make('span', t('THE COMMUNITY', '交流与共创'), 'fuel-community-eyebrow'), make('h3', t('AnyAll FUEL community', 'AnyAll FUEL 交流群')), make('p', t('Scan with QQ, or search the group number.', '打开 QQ 扫码，或搜索群号加入。'))),
-    qrFrame, make('p', '1139782541', 'fuel-community-number'), append(make('div', null, 'fuel-community-actions'), link(t('Open QQ invitation ↗', '打开QQ群邀请 ↗'), 'https://qm.qq.com/q/CSPSaYGIpi', 'fuel-community-secondary'), copy), qrStatus,
-    make('p', t('Optional to join. No API keys, passwords, databases or private logs in the group.', '加群自愿，不影响免费使用。请勿在群内发送密钥、密码、数据库或私有日志。'), 'fuel-community-fine'))
-  const notice = make('button', t('Privacy & open-source notices', '隐私与开源声明'), 'fuel-community-secondary'); notice.type = 'button'; notice.onclick = () => showWelcome({t, force: true})
-  const resources = append(make('section', null, 'fuel-community-card fuel-community-resources'),
-    make('span', t('START HERE', '使用与反馈'), 'fuel-community-eyebrow'), make('h3', t('Find the right next step', '需要帮助，从这里开始。')),
-    link(t('Read the guide ↗', '查看使用文档 ↗'), 'https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/user-guide.zh.md'),
-    link(t('Report an issue ↗', '反馈问题或建议 ↗'), 'https://github.com/EA-Studio-SHARK/fuel-free/issues'),
-    notice,
-    make('hr'), make('h3', t('Independent & open', '个人维护，开放共建。')),
-    make('p', t('MIT licensed personal features. No paid service or formal support is currently offered. Replies depend on maintainer availability.', '个人功能免费 MIT 开源。目前不提供收费服务或正式客服，按维护者实际时间回复。')),
-    make('p', t('Estimates are not provider invoices. Savings depend on the task and are not guaranteed.', '费用估算不等于实际账单，节省效果取决于任务，不作固定承诺。')))
-  return [append(make('div', null, 'fuel-community-page'), hero, append(make('div', null, 'fuel-community-grid'), group, resources))]
+    make('h2', t('Community', '交流社区')),
+    make('p', t('AnyAll FUEL · QQ group', 'AnyAll FUEL 交流群'), 'fuel-community-subtitle'),
+    append(make('div', null, 'fuel-qr-frame'), qr),
+    make('p', '1139782541', 'fuel-community-number'),
+    append(make('div', null, 'fuel-community-actions'), link(t('Join group ↗', '打开入群邀请 ↗'), 'https://qm.qq.com/q/CSPSaYGIpi', 'fuel-community-primary'), copy),
+    qrStatus, make('p', t('Optional to join. Never share keys or private logs.', '加群自愿，请勿发送密钥或私有日志。'), 'fuel-community-fine'))
+  const about = append(make('section', null, 'fuel-community-about'),
+    make('strong', 'FUEL Free'), make('span', t('Personally maintained · MIT open source', '个人维护 · MIT 开源')),
+    make('p', t('Personal features are free. Model calls are billed by your provider; estimates do not guarantee savings. Replies depend on maintainer availability.', '个人功能免费，模型调用费由服务商收取。估算不代表账单或节省承诺；反馈按维护者实际时间处理。')))
+  return [append(make('div', null, 'fuel-community-page'), append(make('div', null, 'fuel-community-grid'), append(make('div', null, 'fuel-community-main'), resources, about), group))]
 }
