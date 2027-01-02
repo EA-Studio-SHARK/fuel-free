@@ -120,7 +120,7 @@ export function communityPage(t) {
     make('h2', t('Help & resources', '使用帮助')),
     enterprise(t),
     resource(t('Check for updates · 1.1.7','查看更新 · 当前 1.1.7'),t('Open the latest GitHub release and compare versions.','在 GitHub 查看最新正式版和更新说明。'),RELEASES),
-    resource(t('User guide', '使用指南'), t('Installation, rates, budgets and tool controls.', '安装、费率、预算和节流功能的使用方法。'), t('https://github.com/EA-Studio-SHARK/fuel-free/blob/codex/free-117/docs/guide.en.md','https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/user-guide.zh.md')),
+    resource(t('User guide', '使用指南'), t('Installation, rates, budgets and tool controls.', '安装、费率、预算和节流功能的使用方法。'), t('https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/guide.en.md','https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/user-guide.zh.md')),
     resource(t('Optional feedback','自愿试用回访'),t('Share your experience publicly without private data.','公开反馈安装与使用体验，请勿提交私人信息。'),'https://github.com/EA-Studio-SHARK/fuel-free/issues/new/choose'),
     resource(t('Report a problem', '问题反馈'), t('Check existing issues or submit a reproducible example.', '查看已知问题，或提交可复现的问题与建议。'), 'https://github.com/EA-Studio-SHARK/fuel-free/issues'),
     resource(t('Privacy & open-source notices', '隐私与开源声明'), t('Local data, usage boundaries and bundled licenses.', '查看本机数据处理、使用边界与随包许可证。'), null, () => showWelcome({t, force: true})),

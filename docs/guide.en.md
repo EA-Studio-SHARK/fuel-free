@@ -1,10 +1,10 @@
 # FUEL · Desktop guide
 
-FUEL is an independent MIT-licensed plugin for DeepSeek Harness. The 1.1.7 build is for testing. [Stable downloads](https://github.com/EA-Studio-SHARK/fuel-free/releases/latest) are separate. Check the version and checksum of the exact build you received. Never disable system protection to install it.
+FUEL is an independent MIT-licensed plugin for DeepSeek Harness. [Download FUEL 1.1.7](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.7). Check the version and checksum of the exact build you received. Never disable system protection to install it.
 
 ## Install or upgrade
 
-The test build supports Harness 0.2.2-rc.5, 0.3.0-rc.1, 0.3.0-rc.4 and 0.4.0-rc.2. Launch Desktop once and save your work. Compare the version shown by Setup to the supported list. If it is missing or incompatible, check the installation location and use a compatible build. Do not force the plugin into a different profile.
+FUEL 1.1.7 supports Harness 0.2.2-rc.5, 0.3.0-rc.1, 0.3.0-rc.4 and 0.4.0-rc.2. Launch Desktop once and save your work. Compare the version shown by Setup to the supported list. If it is missing or incompatible, check the installation location and use a compatible build. Do not force the plugin into a different profile.
 
 - Windows x64. Run the unsigned EXE. Choose Install or update, or Quit and install. If the host stays open, quit from the tray. A ZIP must be extracted before use.
 - macOS 13 or newer. Open the universal DMG and run FUEL Free Setup. Keep the app in Applications or your user Applications folder. This installer lacks Developer ID signing and notarization. If blocked, stop. The Windows TGZ lacks the Mac Keychain helper. Intel hardware and automatic quit and relaunch in a signed-in session remain unverified.

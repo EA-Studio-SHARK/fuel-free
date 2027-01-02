@@ -1,3 +1,7 @@
+# 1.1.7 双平台验证范围
+
+Windows x64 与 Apple 芯片 Mac 使用隔离配置验证安装和卸载。新增官方 CLI 0.4.0-rc.2 兼容检查。使用模拟数据验证界面，不代表实际节省。Windows 未签名，Mac 未公证，未验证 Intel 实机及登录后的桌面流程。请核对 [1.1.7 发布文件和校验值](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.7)。
+
 # 1.1.6 双平台验证范围
 
 Windows x64 与 macOS Apple 芯片分别使用独立测试配置。Mac 安装助手和钥匙串组件含 arm64、x86_64 两种架构。未验证 Intel 实机、Apple 公证和真实登录状态下的 Mac 桌面端自动退出及重开。安装包校验值及验证结果见 [1.1.6 发布记录](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.6)。

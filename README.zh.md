@@ -2,11 +2,11 @@
   <img src="assets/social-preview.png" width="100%" alt="FUEL — See where your tokens go.">
   <p><strong>DeepSeek Harness 的免费开源用量与成本管理插件</strong></p>
   <p>从一天的用量高峰追到具体回合，看清输入、缓存和输出各占多少。<br>在本机核对预估费用，按需精简重复的工具输出。</p>
-  <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-Setup.exe"><img src="assets/get-zh.png" width="194" alt="下载 Windows 版"></a>&nbsp;&nbsp;
-  <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-macOS-universal.dmg"><img src="assets/mac-zh.png" width="194" alt="下载 macOS 版"></a>
-  <p><strong>非官方插件 · 1.1.7 测试分支</strong><br>上方为 1.1.6 正式下载，支持 Harness 0.2.2-rc.5 / 0.3.0-rc.1 / 0.3.0-rc.4。仅测试版额外适配 0.4.0-rc.2。</p>
-  <p><sub>1.1.6　·　Windows x64 未签名　·　macOS 13+ 通用版未公证</sub></p>
-  <p><a href="#windows">Windows 安装指南</a>　 ·　 <a href="#macos">Mac 安装指南</a>　 ·　 <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/SHA256SUMS.txt">SHA-256</a></p>
+  <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.7/FUEL-Free-1.1.7-Setup.exe"><img src="assets/get-zh.png" width="194" alt="下载 Windows 版"></a>&nbsp;&nbsp;
+  <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.7/FUEL-Free-1.1.7-macOS-universal.dmg"><img src="assets/mac-zh.png" width="194" alt="下载 macOS 版"></a>
+  <p><strong>非官方插件 · 兼容 Harness 版本</strong><br>0.2.2-rc.5 / 0.3.0-rc.1 / 0.3.0-rc.4 / 0.4.0-rc.2</p>
+  <p><sub>1.1.7　·　Windows x64 未签名　·　macOS 13+ 通用版未公证</sub></p>
+  <p><a href="#windows">Windows 安装指南</a>　 ·　 <a href="#macos">Mac 安装指南</a>　 ·　 <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.7/SHA256SUMS.txt">SHA-256</a></p>
   <p><a href="README.md">English</a>　 ·　 <a href="docs/user-guide.zh.md">使用指南</a>　 ·　 <a href="https://anyall.cc/">官网</a>　 ·　 <a href="https://qm.qq.com/q/CSPSaYGIpi">QQ 交流群</a></p>
 </div>
 
@@ -38,21 +38,21 @@
 ### Windows
 
 1. 打开一次 DeepSeek Harness 桌面版，保存手头的工作。
-2. [下载安装器](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-Setup.exe)，对照 [SHA-256 清单](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/SHA256SUMS.txt) 核验文件。运行后选择「安装或升级」或「退出并安装」。
+2. [下载安装器](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.7/FUEL-Free-1.1.7-Setup.exe)，对照 [SHA-256 清单](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.7/SHA256SUMS.txt) 核验文件。运行后选择「安装或升级」或「退出并安装」。
 3. 在 Harness 侧栏打开 **FUEL**，阅读隐私与许可说明，核对模型费率，再查看已有会话。无需激活或加群。
 
-[完整 Windows 包与图文教程](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-Windows.zip) · [首次使用指南](docs/first-use.zh.md) · [版本记录](https://github.com/EA-Studio-SHARK/fuel-free/releases)
+[完整 Windows 包与图文教程](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.7/FUEL-Free-1.1.7-Windows.zip) · [首次使用指南](docs/first-use.zh.md) · [版本记录](https://github.com/EA-Studio-SHARK/fuel-free/releases)
 
 <details>
 <summary><strong>Windows · 手动安装、卸载与恢复</strong></summary>
 
 再次运行安装器，点左下角「卸载 FUEL」并确认。历史与备份会保留。升级前保存旧包和数据，自动备份仅覆盖指定范围。回退参见[操作指南](docs/user-guide.zh.md)。也可退出宿主，解压完整包并运行对应 BAT。
 
-[下载 TGZ](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/dsh-fuel-1.1.6.tgz) 手动安装。
+[下载 TGZ](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.7/dsh-fuel-1.1.7.tgz) 手动安装。
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.6.tgz
-dsh plugin --profile desktop add .\dsh-fuel-1.1.6.tgz
+Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.7.tgz
+dsh plugin --profile desktop add .\dsh-fuel-1.1.7.tgz
 ~~~
 
 仅在需要卸载时运行以下命令。
@@ -65,9 +65,9 @@ dsh plugin --profile desktop remove dsh-fuel
 
 ### macOS
 
-**[下载 1.1.6 通用 DMG](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-macOS-universal.dmg) · macOS 13+ · Apple 芯片及 Intel**
+**[下载 1.1.7 通用 DMG](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.7/FUEL-Free-1.1.7-macOS-universal.dmg) · macOS 13+ · Apple 芯片及 Intel**
 
-请核对 [SHA-256](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/SHA256SUMS.txt)。安装助手未经 Apple Developer ID 签名及公证，如系统阻止打开，请停止安装，保留系统安全设置。已在 Apple 芯片 Mac 上做隔离命令行测试，Intel 实机及登录后桌面端自动退出和重开尚未验证。
+请核对 [SHA-256](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.7/SHA256SUMS.txt)。安装助手未经 Apple Developer ID 签名及公证，如系统阻止打开，请停止安装，保留系统安全设置。已在 Apple 芯片 Mac 上做隔离命令行测试，Intel 实机及登录后桌面端自动退出和重开尚未验证。
 
 1. 启动一次 DeepSeek Harness 桌面版，保存工作。挂载 DMG 并打开 **FUEL Free Setup**。
 2. 选择「安装或升级」。默认自动打开 Harness，在侧栏进入 FUEL。
