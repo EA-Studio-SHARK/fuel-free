@@ -9,7 +9,7 @@ const TAB_OVERVIEW = 0, TAB_SESSIONS = 1, TAB_CACHE = 2, TAB_REUSE = 3, TAB_SETT
 const names = [
   ['Usage overview', '用量概览'], ['Session & diagnostics', '会话分析'],
   ['Cache analysis', '缓存分析'], ['REUSE Engine', 'REUSE 引擎'],
-  null, ['Settings', '设置中心'], ['Community & help','社区与帮助'],
+  null, ['Settings', '设置中心'], ['Services & community','服务与社区'],
   ['API Routing','API 路由'],
   ['FUEL Engine','FUEL 引擎'],
 ]
@@ -1561,7 +1561,7 @@ function downloadFile(filename, content, type) {
 function buildAnonymizedReport(data) {
   return {
     exportedAt: new Date().toISOString(),
-    edition:'FUEL Free 1.1.3',
+    edition:'FUEL Free 1.1.4',
     note:'Pseudonymous aggregate report. Route aliases are local to this export; review timestamps and totals before sharing.',
     mode: data.settings.mode,
     retentionDays: data.settings.retentionDays,
@@ -1670,7 +1670,7 @@ function settingsView(data) {
 
   const totalCalls = data.activity?.totals?.callCount
   const totalSessions = data.sessions?.length
-  const editionLabel = t('FUEL Free · 1.1.3','FUEL 免费普通版 · 1.1.3')
+  const editionLabel = t('FUEL Free · 1.1.4','FUEL 免费普通版 · 1.1.4')
   const overviewBar = add(el('section', null, 'settings-hero'),
     add(el('div', null, 'settings-hero-left'),
       add(el('div', null, 'settings-hero-title'), el('strong', editionLabel)),
@@ -1852,7 +1852,7 @@ function settingsView(data) {
     add(el('div',null,'inline'),
       action(t('Engine & routing','本地引擎与 API 路由'),'settings-open-models',()=>goTo(TAB_MODELS),'btn-primary'),
       action(t('Personal REUSE','个人 REUSE'),'settings-open-reuse',()=>goTo(TAB_REUSE),'btn-secondary'),
-      action(t('Community & help','社区与帮助'),'settings-open-services',()=>goTo(TAB_SERVICES),'btn-secondary')))
+      action(t('Services & community','服务与社区'),'settings-open-services',()=>goTo(TAB_SERVICES),'btn-secondary')))
   form.append(overviewBar, add(el('div', null, 'split'),
       add(el('div', null, 'settings-col'), panel(t('Budget alerts', '预算风控与提醒'), budgets), appearance()),
       add(el('div', null, 'settings-side'), runtime, coveragePanel, editionCard)),
@@ -2467,12 +2467,11 @@ function periodControls() {
 }
 function chrome() {
   document.documentElement.lang = zh ? 'zh-CN' : 'en'
-  const narrow = matchMedia('(max-width:550px)').matches
-  mountGlassButton($('#services-control'), narrow?t('Community','社区'):t('Community & help','社区与帮助'), {
-    id:'services-btn', size:'sm', className:'glass-set-btn glass-community-btn',
-    'aria-current':tab===TAB_SERVICES?'page':undefined,
-    'aria-label':t('Community & help','社区与帮助'), onClick:()=>goTo(TAB_SERVICES),
-  })
+  const services = $('#services-btn')
+  services.textContent=t(matchMedia('(max-width:700px)').matches?'Community':'Services & community','服务与社区')
+  if(tab===TAB_SERVICES)services.setAttribute('aria-current','page')
+  else services.removeAttribute('aria-current')
+  services.onclick=()=>goTo(TAB_SERVICES)
   mountGlassButton($('#settings-control'), t('Settings', '设置'), {
     id: 'settings-btn',
     size: 'sm',

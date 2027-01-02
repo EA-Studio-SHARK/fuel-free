@@ -28,9 +28,9 @@ Personal features are free. Joining a community, buying a service, recharging or
 
 ## Windows installation
 
-**If you have the graphical installer**, save your work and run **FUEL-Free-1.1.3-Setup.exe**. Review the privacy and license information, then select “退出并安装” (request a graceful exit and install) or “安装或升级” (install or update). Reopen Harness and select FUEL in the sidebar. Use “卸载插件” in the same EXE to uninstall. This local Windows x64 build is unsigned. Verify the source and checksum first. [Illustrated guide in Chinese (open the HTML locally)](docs/windows-setup.zh.html).
+**If you have the graphical installer**, save your work and run **FUEL-Free-1.1.4-Setup.exe**. Review the privacy and license information, then select “退出并安装” (request a graceful exit and install) or “安装或升级” (install or update). Harness opens after a successful install unless you clear the checkbox. Select FUEL in the sidebar for community links, privacy and licenses. Use “卸载 FUEL” in the same EXE to uninstall. This local Windows x64 build is unsigned. Verify the source and checksum first. [Illustrated guide in Chinese (open the HTML locally)](docs/windows-setup.zh.html).
 
-**Manual ZIP alternative**
+**Published 1.1.3 ZIP (previous version)**
 
 Download **FUEL-Free-1.1.3-Windows.zip** from the [v1.1.3 release page](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.3). Extract it, save your work, exit Harness, then run “双击安装或升级-FUEL.bat”. The installer verifies the supplied manifest and backs up the specified FUEL data and plugin configuration.
 
@@ -112,7 +112,7 @@ Actual isolated host UI with explicitly labelled synthetic data, not a real invo
 
 ## First use and community
 
-FUEL shows privacy, cost boundaries, MIT and third-party notices on first open. Review them anytime under Community & help. The review state stays local and is not marketing consent. The QQ invitation is visible by default; [open the official invitation](https://qm.qq.com/q/CSPSaYGIpi) or search **1139782541**. Joining is optional.
+FUEL shows privacy, cost boundaries, MIT and third-party notices on first open. Review them anytime under Services & community. The review state stays local and is not marketing consent. The QQ invitation is visible by default; [open the official invitation](https://qm.qq.com/q/CSPSaYGIpi) or search **1139782541**. Joining is optional.
 
 Community and first-open notices in the isolated official host, using labeled synthetic usage and no real account data.
 

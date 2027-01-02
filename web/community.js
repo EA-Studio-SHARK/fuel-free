@@ -1,4 +1,4 @@
-const NOTICE_REVISION = '2027-01-02.1'
+const NOTICE_REVISION = '2027-01-02.2'
 const NOTICE_KEY = 'fuel-notice-reviewed'
 const make = (tag, text, className) => {
   const node = document.createElement(tag)
@@ -53,11 +53,11 @@ export function showWelcome({t, force = false}) {
   close.type = 'button'; close.autofocus = true; close.setAttribute('aria-label', t('Read later', '稍后阅读'))
   const dismiss = () => { dialog.close(); dialog.remove(); previousFocus?.focus?.() }
   close.onclick = dismiss
-  const title = make('h2', t('Before you use FUEL', '使用 FUEL 前，请了解'))
+  const title = make('h2', t('Welcome to FUEL', '欢迎使用 FUEL'))
   title.id = 'fuel-welcome-title'
   const intro = append(make('div', null, 'fuel-notice-head'),
     close, title,
-    make('p', t('Privacy, model costs and open-source licenses.', '隐私、模型费用与开源许可说明。')))
+    make('p', t('Usage, privacy and community support.', '了解用量与隐私，获取使用帮助。')))
   const body = make('div', null, 'fuel-notice-body')
   const points = [
     [t('Free to use', '免费使用'), t('Personally maintained, MIT open source. No activation, payment or QQ membership required.', '个人维护，MIT 开源。无需激活、付费或加入QQ群。')],
@@ -79,9 +79,18 @@ export function showWelcome({t, force = false}) {
   const later = make('button', t('Read later', '稍后阅读'), 'fuel-community-secondary')
   later.type = 'button'; later.onclick = dismiss
   const footer = append(make('div', null, 'fuel-notice-footer'),
-    make('p', t('This is an information notice, not marketing consent. Review it anytime in Community & help.', '这是说明提示，不代表同意营销。之后可在「社区与帮助」随时重看。')),
+    make('p', t('This is an information notice, not marketing consent. Review it anytime in Services & community.', '这是说明提示，不代表同意营销。之后可在「服务与社区」随时重看。')),
     status, append(make('div', null, 'fuel-community-actions'), later, primary))
-  dialog.append(intro, body, footer)
+  const {qr,copy,qrStatus} = groupControls(t)
+  const community = append(make('aside',null,'fuel-welcome-community'),
+    make('h3',t('Services & community','服务与社区')),
+    make('p',t('QQ group for setup help and feedback','安装答疑、使用交流与问题反馈')),
+    append(make('div',null,'fuel-qr-frame'),qr),
+    make('strong','QQ  1139782541'),
+    append(make('div',null,'fuel-community-actions'),link(t('Join QQ ↗','加入交流群 ↗'),'https://qm.qq.com/q/CSPSaYGIpi','fuel-community-primary'),copy),
+    qrStatus,link(t('AnyAll website ↗','AnyAll 官网 ↗'),'https://anyall.cc/','fuel-welcome-site'))
+  body.prepend(make('h3',t('Privacy & licenses','隐私与开源声明'),'fuel-privacy-heading'))
+  dialog.append(intro, append(make('div',null,'fuel-first-grid'),community,body), footer)
   dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss() })
   document.body.append(dialog); dialog.showModal(); dialog.scrollTop = 0
 }
@@ -99,6 +108,21 @@ export function communityPage(t) {
     resource(t('Privacy & open-source notices', '隐私与开源声明'), t('Local data, usage boundaries and bundled licenses.', '查看本机数据处理、使用边界与随包许可证。'), null, () => showWelcome({t, force: true})),
     resource(t('AnyAll website', 'AnyAll 官网'), t('Project updates and related tools.', '了解项目动态和相关工具。'), 'https://anyall.cc/'),
     resource(t('Source & contributions', '源码与贡献'), t('Browse the code and contribute improvements.', '查看源代码、提交改进或参与维护。'), 'https://github.com/EA-Studio-SHARK/fuel-free'))
+  const uninstall = make('details', null, 'fuel-uninstall-help')
+  uninstall.append(make('summary',t('How to uninstall FUEL','如何卸载 FUEL')),
+    make('p',t('Save your work. Reopen the FUEL Windows installer and choose Uninstall FUEL at the bottom left. Confirm to remove the plugin. History and backups remain on this PC.', '保存工作，重新打开 FUEL 安装器。点击左下角「卸载 FUEL」并确认。卸载后保留历史和备份。旧版安装器的按钮叫「卸载插件」。')))
+  resources.append(uninstall)
+  const {qr,copy,qrStatus} = groupControls(t)
+  const group = append(make('section', null, 'fuel-community-card fuel-community-group'),
+    make('h2', t('Community', '交流社区')),
+    make('p', t('AnyAll FUEL · QQ group', 'AnyAll FUEL 交流群'), 'fuel-community-subtitle'),
+    append(make('div', null, 'fuel-qr-frame'), qr),
+    make('p', '1139782541', 'fuel-community-number'),
+    append(make('div', null, 'fuel-community-actions'), link(t('Join group ↗', '打开入群邀请 ↗'), 'https://qm.qq.com/q/CSPSaYGIpi', 'fuel-community-primary'), copy),
+    qrStatus, make('p', t('Optional to join. Never share keys or private logs.', '加群自愿，请勿发送密钥或私有日志。'), 'fuel-community-fine'))
+  return communityContent(t, resources, group)
+}
+function groupControls(t) {
   const qr = make('img', null, 'fuel-community-qr')
   qr.src = 'dsh-fuel/community-qq.jpg'; qr.width = 280; qr.height = 498
   qr.alt = t('AnyAll FUEL QQ group invitation, 1139782541', 'AnyAll FUEL交流群入群二维码，群号1139782541')
@@ -110,13 +134,9 @@ export function communityPage(t) {
     try { await navigator.clipboard.writeText('1139782541'); qrStatus.textContent = t('Copied: 1139782541', '已复制：1139782541') }
     catch { qrStatus.textContent = t('Copy unavailable. Select the group number above to copy manually.', '暂时无法自动复制，请选中上方群号手动复制。') }
   }
-  const group = append(make('section', null, 'fuel-community-card fuel-community-group'),
-    make('h2', t('Community', '交流社区')),
-    make('p', t('AnyAll FUEL · QQ group', 'AnyAll FUEL 交流群'), 'fuel-community-subtitle'),
-    append(make('div', null, 'fuel-qr-frame'), qr),
-    make('p', '1139782541', 'fuel-community-number'),
-    append(make('div', null, 'fuel-community-actions'), link(t('Join group ↗', '打开入群邀请 ↗'), 'https://qm.qq.com/q/CSPSaYGIpi', 'fuel-community-primary'), copy),
-    qrStatus, make('p', t('Optional to join. Never share keys or private logs.', '加群自愿，请勿发送密钥或私有日志。'), 'fuel-community-fine'))
+  return {qr,copy,qrStatus}
+}
+function communityContent(t, resources, group) {
   const about = append(make('section', null, 'fuel-community-about'),
     make('strong', 'FUEL Free'), make('span', t('Personally maintained · MIT open source', '个人维护 · MIT 开源')),
     make('p', t('Personal features are free. Model calls are billed by your provider; estimates do not guarantee savings. Replies depend on maintainer availability.', '个人功能免费，模型调用费由服务商收取。估算不代表账单或节省承诺；反馈按维护者实际时间处理。')))
