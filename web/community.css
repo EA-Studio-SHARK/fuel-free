@@ -105,3 +105,9 @@
 }
 #services-control #services-btn{padding-inline:12px}
 @media(max-width:550px){#services-control #services-btn{padding-inline:8px}}
+
+.fuel-enterprise { line-height:1.6; text-align:left; width:100%; box-sizing:border-box; margin:8px 0; }
+.fuel-enterprise summary { font-size:15px; font-weight:650; cursor:pointer; padding:6px 0; }
+.fuel-enterprise .fuel-community-actions { flex-wrap:wrap; }
+.fuel-enterprise p { font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+.fuel-enterprise summary:focus-visible { outline:2px solid #527cff; outline-offset:2px; }

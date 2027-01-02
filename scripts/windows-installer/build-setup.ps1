@@ -1,10 +1,10 @@
-﻿param([Parameter(Mandatory)][string]$Package,[Parameter(Mandatory)][string]$OutputDirectory)
+﻿param([Parameter(Mandatory)][string]$Package,[Parameter(Mandatory)][string]$OutputDirectory,[Parameter(Mandatory)][ValidatePattern("^[a-fA-F0-9]{64}$")][string]$ExpectedSHA256)
 $ErrorActionPreference='Stop'
 $pkg=Get-Item -LiteralPath $Package
-$hash='2b422d9eaaf4f00bcf26dcf480401d81b6b26c7f852353965bb1676202c66320'
-if ($pkg.Name -cne 'dsh-fuel-1.1.6.tgz' -or (Get-FileHash -LiteralPath $pkg.FullName).Hash -ne $hash) { throw 'Expected official FUEL 1.1.6 TGZ' }
+$hash=$ExpectedSHA256.ToLowerInvariant()
+if ($pkg.Name -cne 'dsh-fuel-1.1.7.tgz' -or (Get-FileHash -LiteralPath $pkg.FullName).Hash -ne $hash) { throw 'Expected official FUEL 1.1.7 TGZ' }
 $out=[IO.Directory]::CreateDirectory($OutputDirectory).FullName
-$exe=Join-Path $out 'FUEL-Free-1.1.6-Setup.exe'
+$exe=Join-Path $out 'FUEL-Free-1.1.7-Setup.exe'
 $root=(Get-Item $PSScriptRoot).Parent.Parent.FullName
 $tmp=[IO.Directory]::CreateDirectory((Join-Path $out ([guid]::NewGuid().ToString('N')))).FullName
 Add-Type -AssemblyName System.Drawing
@@ -42,12 +42,14 @@ $resources=@("/resource:$($pkg.FullName),$($pkg.Name)")
 foreach($name in 'install-fuel.ps1','uninstall-fuel.ps1','fuel-installer-common.ps1','launch.ps1'){
   $resources+="/resource:$PSScriptRoot\$name,$name"
 }
-foreach($name in 'LICENSE','docs/data-lifecycle.zh.md','docs/service-boundaries.zh.md','docs/third-party-notices.md','docs/LiquidGlass-MIT.txt','docs/model-fingerprint-MIT.txt','dist/parser/LICENSE.txt','dist/parser/ThirdPartyNoticeText.txt'){
+foreach($name in 'LICENSE','docs/guide.en.md','SECURITY.md','docs/data-lifecycle.zh.md','docs/service-boundaries.zh.md','docs/third-party-notices.md','docs/LiquidGlass-MIT.txt','docs/model-fingerprint-MIT.txt','dist/parser/LICENSE.txt','dist/parser/ThirdPartyNoticeText.txt'){
   $resources+="/resource:$root\$name,$name"
 }
 $compiler="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
-& $compiler /nologo /reference:System.Management.dll /target:winexe /platform:x64 /optimize+ "/out:$exe" "/win32icon:$ico" "/win32manifest:$PSScriptRoot\setup.manifest" @resources "$PSScriptRoot\Setup.cs"
+$setupSource=Join-Path $tmp 'Setup.cs'
+[IO.File]::WriteAllText($setupSource,([IO.File]::ReadAllText("$PSScriptRoot\Setup.cs")).Replace('__FUEL_SHA256__',$hash),[Text.UTF8Encoding]::new($true))
+& $compiler /nologo /reference:System.Management.dll /target:winexe /platform:x64 /optimize+ "/out:$exe" "/win32icon:$ico" "/win32manifest:$PSScriptRoot\setup.manifest" @resources $setupSource
 if ($LASTEXITCODE) {throw 'Build failed'}
-Remove-Item -LiteralPath $ico
+Remove-Item -LiteralPath $ico,$setupSource
 [IO.Directory]::Delete($tmp,$false)
 Get-FileHash -LiteralPath $exe

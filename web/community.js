@@ -12,6 +12,21 @@ const link = (text, href, className = 'fuel-community-link') => {
   a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'
   return a
 }
+const RELEASES = 'https://github.com/EA-Studio-SHARK/fuel-free/releases/latest'
+const GROUP = 'https://qm.qq.com/q/CSPSaYGIpi'
+function enterprise(t) {
+  const box = make('details', null, 'fuel-enterprise')
+  const hint = make('p',t('Ask about team budgets, reports or private deployment. Collecting requirements only. No orders or payments.','团队预算、集中报表或私有部署。当前仅征集需求，不接单、不收款。'))
+  const template = t('Team size range · platforms · need · expected outcome','团队人数范围 · 使用平台 · 需求场景 · 希望解决的问题')
+  const copy = make('button',t('Copy outline','复制需求提纲'),'fuel-community-secondary')
+  copy.type='button'
+  const message=make('p',t('Use a general example. Never share keys, customer names, private code or logs.','请用脱敏示例，勿发客户名、密钥、私有代码或日志。'),'fuel-community-fine')
+  message.setAttribute('role','status')
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(template);message.textContent=t('Outline copied. Review before sharing.','已复制提纲，请脱敏后自行发送。')}catch{message.textContent=template}}
+  box.append(make('summary',t('Enterprise · Share a requirement','企业版 · 需求咨询')),hint,
+    append(make('div',null,'fuel-community-actions'),copy,link(t('Discuss on QQ ↗','进入 QQ 群咨询 ↗'),GROUP,'fuel-community-primary')),message)
+  return box
+}
 function legalDocuments(t) {
   return [
     ['privacy', t('Privacy & data lifecycle', '隐私与数据说明')],
@@ -88,7 +103,7 @@ export function showWelcome({t, force = false}) {
     append(make('div',null,'fuel-qr-frame'),qr),
     make('strong','QQ  1139782541'),
     append(make('div',null,'fuel-community-actions'),link(t('Join QQ ↗','加入交流群 ↗'),'https://qm.qq.com/q/CSPSaYGIpi','fuel-community-primary'),copy),
-    qrStatus,link(t('AnyAll website ↗','AnyAll 官网 ↗'),'https://anyall.cc/','fuel-welcome-site'))
+    qrStatus,enterprise(t),link(t('AnyAll website ↗','AnyAll 官网 ↗'),'https://anyall.cc/','fuel-welcome-site'))
   body.prepend(make('h3',t('Privacy & licenses','隐私与开源声明'),'fuel-privacy-heading'))
   dialog.append(intro, append(make('div',null,'fuel-first-grid'),community,body), footer)
   dialog.addEventListener('cancel', event => { event.preventDefault(); dismiss() })
@@ -103,14 +118,17 @@ export function communityPage(t) {
   }
   const resources = append(make('section', null, 'fuel-community-card fuel-community-resources'),
     make('h2', t('Help & resources', '使用帮助')),
-    resource(t('User guide', '使用指南'), t('Installation, rates, budgets and tool controls.', '安装、费率、预算和节流功能的使用方法。'), 'https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/user-guide.zh.md'),
+    enterprise(t),
+    resource(t('Check for updates · 1.1.7','查看更新 · 当前 1.1.7'),t('Open the latest GitHub release and compare versions.','在 GitHub 查看最新正式版和更新说明。'),RELEASES),
+    resource(t('User guide', '使用指南'), t('Installation, rates, budgets and tool controls.', '安装、费率、预算和节流功能的使用方法。'), t('https://github.com/EA-Studio-SHARK/fuel-free/blob/codex/free-117/docs/guide.en.md','https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/user-guide.zh.md')),
+    resource(t('Optional feedback','自愿试用回访'),t('Share your experience publicly without private data.','公开反馈安装与使用体验，请勿提交私人信息。'),'https://github.com/EA-Studio-SHARK/fuel-free/issues/new/choose'),
     resource(t('Report a problem', '问题反馈'), t('Check existing issues or submit a reproducible example.', '查看已知问题，或提交可复现的问题与建议。'), 'https://github.com/EA-Studio-SHARK/fuel-free/issues'),
     resource(t('Privacy & open-source notices', '隐私与开源声明'), t('Local data, usage boundaries and bundled licenses.', '查看本机数据处理、使用边界与随包许可证。'), null, () => showWelcome({t, force: true})),
     resource(t('AnyAll website', 'AnyAll 官网'), t('Project updates and related tools.', '了解项目动态和相关工具。'), 'https://anyall.cc/'),
     resource(t('Source & contributions', '源码与贡献'), t('Browse the code and contribute improvements.', '查看源代码、提交改进或参与维护。'), 'https://github.com/EA-Studio-SHARK/fuel-free'))
   const uninstall = make('details', null, 'fuel-uninstall-help')
   uninstall.append(make('summary',t('How to uninstall FUEL','如何卸载 FUEL')),
-    make('p',t('Save your work. Reopen the FUEL Windows installer and choose Uninstall FUEL at the bottom left. Confirm to remove the plugin. History and backups remain on this PC.', '保存工作，重新打开 FUEL 安装器。点击左下角「卸载 FUEL」并确认。卸载后保留历史和备份。旧版安装器的按钮叫「卸载插件」。')))
+    make('p',t('Save your work. Reopen the Windows EXE or Mac DMG installer and choose Uninstall FUEL at the bottom left. Confirm to remove the plugin. History, backups and Mac Keychain items remain.', '保存工作，重新打开 Windows EXE 或 Mac DMG 内的安装助手。点击左下角「卸载 FUEL」并确认。卸载后保留历史、备份和 Mac 钥匙串条目。')))
   resources.append(uninstall)
   const {qr,copy,qrStatus} = groupControls(t)
   const group = append(make('section', null, 'fuel-community-card fuel-community-group'),

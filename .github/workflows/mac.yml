@@ -1,10 +1,34 @@
-name: FUEL macOS build
+name: FUEL desktop checks
 on:
   push:
-    branches: [codex/fuel-macos-116]
+    branches: [main, 'codex/**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Build, inspect and test Windows installer
+        shell: powershell
+        run: ./scripts/windows-installer/tests/ci.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FUEL-Windows
+          path: out/windows/*
+          if-no-files-found: error
+          retention-days: 14
   mac:
     runs-on: macos-15
     timeout-minutes: 18
@@ -20,7 +44,7 @@ jobs:
       - name: Keychain migration and cross-process access
         run: node --test tests/credentials.test.mjs
       - name: Package and verify
-        run: bash scripts/macos/build.sh
+        run: bash scripts/macos/build.sh && node scripts/check-bundle.mjs out/mac/*.tgz
       - uses: actions/upload-artifact@v4
         with:
           name: FUEL-macOS-universal
@@ -30,4 +54,6 @@ jobs:
       - name: Plugin regression suite
         run: node --test tests/*.test.mjs
       - name: Official CLI on isolated profile
-        run: bash scripts/macos/official-test.sh
+        run: bash scripts/macos/official-test.sh 0.3.0-rc.4
+      - name: Check newer CLI in a separate profile
+        run: bash scripts/macos/official-test.sh 0.4.0-rc.2

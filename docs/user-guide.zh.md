@@ -1,6 +1,6 @@
 # 个人版操作与恢复
 
-**适用包：dsh-fuel-1.1.6.tgz，正式版本。** 操作前确认选中的是使用中的 DeepSeek Harness profile。窄屏页签会缩写；下文使用完整中文名。真实任务是否触发精简取决于宿主事件、输入与配置；查看本地页面不等于发起一次模型调用。
+**适用 1.1.7 测试版。Windows 请运行 EXE，独立 TGZ 仅供 Windows 手动安装。Mac 请使用 [DMG 安装指南](mac.zh.md)。** 操作前确认选中的是使用中的 DeepSeek Harness profile。窄屏页签会缩写；下文使用完整中文名。真实任务是否触发精简取决于宿主事件、输入与配置；查看本地页面不等于发起一次模型调用。
 
 | 想做什么 | 从哪里操作 | 怎么判断结果 / 何时适用 |
 |---|---|---|
@@ -30,7 +30,7 @@
 
 ```powershell
 # 新版本：包与交付方 SHA256SUMS.txt 放同一目录。
-.\install-fuel.ps1 -ProfileName desktop -PackagePath .\dsh-fuel-1.1.6.tgz
+.\install-fuel.ps1 -ProfileName desktop -PackagePath .\dsh-fuel-1.1.7.tgz
 # 仅移除插件；先备份，并核对移除结果。
 .\uninstall-fuel.ps1 -ProfileName desktop
 # 明确回退至此前已核验的普通版（只接受已记录的冻结哈希）。
@@ -48,3 +48,9 @@ FUEL 账本中的 requestId 是本地记录或证据关联标识，不是供应�
 ## 首次使用说明
 
 安装后首次打开FUEL，同屏显示服务与社区、交流群二维码、官网、隐私、费用及开源许可。点击「知道了，进入FUEL」仅在本机记录说明版本；「稍后阅读」或Esc不会记录，下次打开仍显示。服务与社区可重看，并直接查看随包MIT、TypeScript和第三方许可，不依赖GitHub访问。阅读提示不是收费合同或营销授权，也不代替插件运行期间实际的数据处理说明。
+
+## 核价与年度日历
+
+可在设置中手动核价，经确认只访问 api-docs.deepseek.com 公开价格页。自动核价由自动模板触发，手动请求另计，均不传密钥和项目内容。最近一次成功核价与尝试时间保留在本机。过期或缺少日历时停止自动估价。2027 年日历内置，自 2028 年起按官方放假通知逐日填全当年或下一年日期，单独保存后影响后续估价。未能核实日历时使用手工费率。
+
+[企业需求咨询](enterprise.md)和[自愿回访](https://github.com/EA-Studio-SHARK/fuel-free/issues/new/choose)均由用户主动发起，不自动上报。请勿发送私人数据。

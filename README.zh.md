@@ -4,6 +4,7 @@
   <p>从一天的用量高峰追到具体回合，看清输入、缓存和输出各占多少。<br>在本机核对预估费用，按需精简重复的工具输出。</p>
   <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-Setup.exe"><img src="assets/get-zh.png" width="194" alt="下载 Windows 版"></a>&nbsp;&nbsp;
   <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-macOS-universal.dmg"><img src="assets/mac-zh.png" width="194" alt="下载 macOS 版"></a>
+  <p><strong>非官方插件 · 1.1.7 测试分支</strong><br>上方为 1.1.6 正式下载，支持 Harness 0.2.2-rc.5 / 0.3.0-rc.1 / 0.3.0-rc.4。仅测试版额外适配 0.4.0-rc.2。</p>
   <p><sub>1.1.6　·　Windows x64 未签名　·　macOS 13+ 通用版未公证</sub></p>
   <p><a href="#windows">Windows 安装指南</a>　 ·　 <a href="#macos">Mac 安装指南</a>　 ·　 <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/SHA256SUMS.txt">SHA-256</a></p>
   <p><a href="README.md">English</a>　 ·　 <a href="docs/user-guide.zh.md">使用指南</a>　 ·　 <a href="https://anyall.cc/">官网</a>　 ·　 <a href="https://qm.qq.com/q/CSPSaYGIpi">QQ 交流群</a></p>
@@ -77,7 +78,7 @@ dsh plugin --profile desktop remove dsh-fuel
 <details>
 <summary><strong>兼容版本与源码构建</strong></summary>
 
-运行需要 Node.js ≥24.9.0。声明兼容的 Harness 为 0.2.2-rc.5、0.3.0-rc.1、0.3.0-rc.4，以 [package.json](package.json) 为准。声明范围不代表每个版本均已真机验证。
+运行需要 Node.js ≥24.9.0。声明兼容的 Harness 为 0.2.2-rc.5、0.3.0-rc.1、0.3.0-rc.4、0.4.0-rc.2，以 [package.json](package.json) 为准。声明范围不代表每个版本均已真机验证。
 
 ~~~sh
 npm ci
@@ -85,7 +86,7 @@ npm test
 npm pack
 ~~~
 
-源码构建产物名为 dsh-fuel-1.1.6.tgz。Mac 需安装 Xcode 命令行工具，在 macOS 下完成 npm ci 和 npm run build 后运行 bash scripts/macos/build.sh。
+源码构建产物名为 dsh-fuel-1.1.7.tgz。Mac 需安装 Xcode 命令行工具，在 macOS 下完成 npm ci 和 npm run build 后运行 bash scripts/macos/build.sh。
 
 </details>
 
@@ -118,6 +119,8 @@ npm pack
 </details>
 
 ## 服务与社区
+
+**企业版 · 需求咨询**　[提交团队预算、报表或私有部署需求](docs/enterprise.md)。仅做需求调研，不接单、不收款。
 
 在 **[AnyAll FUEL 交流群](https://qm.qq.com/q/CSPSaYGIpi)** 分享使用方法，或在 [GitHub Issues](https://github.com/EA-Studio-SHARK/fuel-free/issues) 提交可复现的问题。请勿公开密钥、私人会话、日志或数据库。
 

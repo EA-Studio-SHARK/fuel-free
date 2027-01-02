@@ -1561,7 +1561,7 @@ function downloadFile(filename, content, type) {
 function buildAnonymizedReport(data) {
   return {
     exportedAt: new Date().toISOString(),
-    edition:'FUEL Free 1.1.6',
+    edition:'FUEL Free 1.1.7',
     note:'Pseudonymous aggregate report. Route aliases are local to this export; review timestamps and totals before sharing.',
     mode: data.settings.mode,
     retentionDays: data.settings.retentionDays,
@@ -1670,7 +1670,7 @@ function settingsView(data) {
 
   const totalCalls = data.activity?.totals?.callCount
   const totalSessions = data.sessions?.length
-  const editionLabel = t('FUEL Free · 1.1.6','FUEL 免费普通版 · 1.1.6')
+  const editionLabel = t('FUEL Free · 1.1.7','FUEL 免费普通版 · 1.1.7')
   const overviewBar = add(el('section', null, 'settings-hero'),
     add(el('div', null, 'settings-hero-left'),
       add(el('div', null, 'settings-hero-title'), el('strong', editionLabel)),
@@ -1846,6 +1846,41 @@ function settingsView(data) {
   const coveragePanel=panel(t('Model pricing','模型计价与费率库'),el('p',
     t('Rate changes apply only to future calls. DeepSeek API templates verified 2027-01-01 at api-docs.deepseek.com/quick_start/pricing. Peak hours are weekdays 01–04 and 06–10 UTC excluding Chinese public holidays. The auto template resolves at request start with the reviewed 2027 China holiday calendar, refreshes only the fixed official pricing page at most daily while used, and stops estimating if the snapshot is over 30 days old or calendar coverage expires. Manual templates remain fixed. No keys or project content are sent to the pricing page. Harness account prices are unverified and have no account template; other legacy templates are historical examples; verify your endpoint and bill before saving.',
       '修改仅对后续调用生效。DeepSeek API 模板核对于2027-01-01，来源 api-docs.deepseek.com/quick_start/pricing。工作日UTC 01–04、06–10为峰时（中国法定节假日除外），自动模板按请求开始时间及已核对2027中国节假日切换，使用时最多每日检查一次固定官方价格页，不发送密钥或项目内容；价格超过30天或日历超范围时停止估价。手工峰谷模板保持固定。Harness账号价格尚未核实，不提供账号参考模板；其他历史模板不自动应用到账号或自定义端点。请先核对适用价格再保存。')))
+  const quote = el('p','', 'fuel-rate-status')
+  quote.setAttribute('role','status')
+  const calendar=el('details'), yearInput=el('input'), dates=el('textarea')
+  yearInput.type='number';yearInput.min='2028';yearInput.max='2099'
+  dates.rows=3;dates.style.width='100%'
+  dates.placeholder='YYYY-MM-DD, YYYY-MM-DD'
+  const refresh=action(t('Refresh public prices','手动核价'),'fuel-price-refresh',()=>{
+    if(confirm(t('Fetch the public price page from api-docs.deepseek.com without credentials?','访问 api-docs.deepseek.com 公开价格页核价？不会发送账号、密钥或会话。')))void tariff({op:'refresh'})
+  },'btn-secondary')
+  const saveCal=action(t('Save calendar','保存日历'),'fuel-calendar-save',()=>{
+    if(confirm(t('Confirm a complete holiday list for this year. Incorrect dates affect estimates.','请确认已按官方通知填全该年度放假日期，错误日期会影响后续估价。')))void tariff({op:'calendar',year:+yearInput.value,dates:dates.value.trim().split(/[，,\s]+/)})
+  },'btn-secondary')
+  const clearCal=action(t('Remove calendar','移除日历'),'fuel-calendar-clear',()=>{
+    if(confirm(t('Remove this local calendar? Estimates for this year will be unavailable.','移除本地日历后，该年度将停止自动估价。')))void tariff({op:'calendar',year:+yearInput.value,dates:null})
+  },'btn-secondary')
+  let calendars=[]
+  const showDates=()=>{dates.value=calendars.find(c=>c?.year===+yearInput.value)?.holidays.join(', ')||''}
+  yearInput.onchange=showDates
+  async function tariff(body){
+    for(const b of [refresh,saveCal,clearCal])b.disabled=true
+    const result=await fetchFuelJson('dsh-fuel/api?check=tariff',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+    for(const b of [refresh,saveCal,clearCal])b.disabled=false
+    if(!result.ok){quote.textContent=result.status===429?t('Wait a minute before refreshing.','请间隔一分钟再核价。'):t('Unavailable. Check dates and profile permissions.','操作未完成，请检查日期格式与配置权限。');return}
+    const q=result.body
+    calendars=[q.calendar,q.next]
+    if(!yearInput.value){yearInput.min=String(Math.max(2028,q.year));yearInput.max=String(q.year+1);yearInput.value=String(q.covered?q.year+1:Math.max(q.year,2028));showDates()}
+    if(body?.op==='calendar')showDates()
+    quote.textContent=[body?.op==='calendar'?t('Calendar updated','已更新日历'):'',t('Last verified ','上次核价 ')+new Date(q.verifiedAt).toISOString().slice(0,10),
+      q.failed?t('Refresh failed','刷新失败'):'',q.expired?t('Expired · no automatic estimates','已过期，暂停自动估价'):t('Valid until ','有效至 ')+new Date(q.expiresAt).toLocaleString(),
+      !q.covered?t('Missing holiday calendar. Use a verified manual rate.','缺少年度日历，暂停自动估价，请手动核价。'):'',
+      q.calendar?t('Using a user calendar','正在使用自填日历'):''].filter(Boolean).join(' · ')
+  }
+  calendar.append(el('summary',t('Local holiday calendar','本地节假日历')),el('p',t('From 2028, enter all Chinese public holiday dates for the selected year. Missing calendars suspend automatic estimates. Save separately.','2027 年内置日历。自 2028 年起，按中国官方放假通知逐日填写，含起止日，以逗号分隔。未提供日历的年度暂停自动估价。日历单独保存。')),field(t('Year','年度'),yearInput),field(t('Holiday dates','放假日期'),dates),saveCal,clearCal)
+  coveragePanel.append(quote,refresh,calendar)
+  void tariff()
   const editionCard = add(el('section',null,'edition-card'),
     el('h2',t('Free personal tools','免费个人工具')),
     el('p',t('Use the local engine with the built-in model. Only add a provider when you need API routing. REUSE keeps checked findings available across sessions.','使用官方模型即可开启本地节流。需要自选模型路由时再配置 API；跨会话继续项目时可使用个人 REUSE。')),

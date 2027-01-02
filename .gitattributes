@@ -3,3 +3,4 @@ docs/LiquidGlass-MIT.txt -text
 docs/model-fingerprint-MIT.txt -text
 
 *.sh text eol=lf
+docs/TypeScript-*.txt -text

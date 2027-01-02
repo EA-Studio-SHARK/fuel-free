@@ -179,7 +179,7 @@ export class SettingsConflict extends Error {
 }
 
 export class FuelEngine {
-  private readonly publicPricing = new PublicPricing()
+  readonly publicPricing: PublicPricing
   private readonly key: Buffer
   private readonly sessions = new Map<string, SessionState>()
   private readonly forecasts = new Map<string, Map<number, number>>()
@@ -207,6 +207,7 @@ export class FuelEngine {
     return {tag:fresh,body}
   }
   constructor(readonly store: FuelStore, readonly fixture = false, options: FuelEngineOptions = {}) {
+    this.publicPricing = new PublicPricing(fetch,store)
     this.key = Buffer.from(store.initialize('salt', randomBytes(32).toString('hex')), 'hex')
     this.incrementalMode = resolveIncrementalMode(options.incremental)
     this.strictVerify = options.strictVerify === true

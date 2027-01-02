@@ -29,6 +29,7 @@ try {
   Assert ($oldPath.Length -gt 260 -and $newPath.Length -lt 260) "old backup destination $($oldPath.Length) chars; compact $($newPath.Length)"
   $mock=@'
 $ErrorActionPreference='Stop'
+if($args[0] -eq '--version'){if($env:FUEL_MOCK_VERSION){Write-Output $env:FUEL_MOCK_VERSION}else{Write-Output '0.3.0-rc.4'};exit 0}
 $root=[IO.Path]::GetFullPath($env:FUEL_TEST_ROOT)
 $homePath=[IO.Path]::GetFullPath($env:DSH_HOME)
 if($root -ne $PSScriptRoot -or $homePath -ne (Join-Path $root 'dsh') -or $args[0] -ne 'plugin' -or $args[1] -ne '--profile' -or $args[2] -ne $env:FUEL_TEST_PROFILE){exit 79}
@@ -37,7 +38,7 @@ $mode=$args[3]
 Add-Content -LiteralPath (Join-Path $root 'calls.txt') -Value $mode
 if(Test-Path (Join-Path $root 'fail')){exit 37}
 if($mode -eq 'add'){
-  $v=if([IO.Path]::GetFileName($args[4]) -ceq 'dsh-fuel-1.0.1.tgz'){'1.0.1'}else{'1.1.6'}
+  $v=if([IO.Path]::GetFileName($args[4]) -ceq 'dsh-fuel-1.0.1.tgz'){'1.0.1'}else{'1.1.7'}
   [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
   [IO.File]::WriteAllText($target,('{"name":"dsh-fuel","version":"'+$v+'"}'))
 }elseif($mode -eq 'remove' -and $args[4] -eq 'dsh-fuel'){
@@ -46,9 +47,9 @@ if($mode -eq 'add'){
 exit 0
 '@
   Put $env:DSH_CLI $mock
-  $pkg=Join-Path $tmp 'dsh-fuel-1.1.6.tgz'
+  $pkg=Join-Path $tmp 'dsh-fuel-1.1.7.tgz'
   $manifest=Join-Path $tmp 'SHA256SUMS.txt'
-  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"dsh-fuel","version":"1.1.6"}'
+  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"dsh-fuel","version":"1.1.7"}'
   & tar.exe -czf $pkg -C (Join-Path $tmp 'pkg') package
   if($LASTEXITCODE){throw 'tar failed'}
   function Run([string]$Script,[string[]]$Switches,[bool]$ShouldPass,[string]$Label){
@@ -64,13 +65,18 @@ exit 0
   Put $manifest (('0'*64)+'  '+[IO.Path]::GetFileName($pkg))
   Run $install @('-PackagePath',$pkg) $false 'wrong checksum rejected'
   Sum
-  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"other","version":"1.1.6"}'
+  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"other","version":"1.1.7"}'
   & tar.exe -czf $pkg -C (Join-Path $tmp 'pkg') package; if($LASTEXITCODE){throw 'tar failed'}
   Sum; Run $install @('-PackagePath',$pkg) $false 'wrong internal name rejected'
   Assert (!(Test-Path (Join-Path $tmp 'calls.txt'))) 'all invalid packages rejected before CLI'
-  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"dsh-fuel","version":"1.1.6"}'
+  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"dsh-fuel","version":"1.1.7"}'
   & tar.exe -czf $pkg -C (Join-Path $tmp 'pkg') package; if($LASTEXITCODE){throw 'tar failed'}
-  Sum; Run $install @('-PackagePath',$pkg) $true 'candidate install verified'
+  Sum
+  $env:FUEL_MOCK_VERSION='9.9.9'
+  Run $install @('-PackagePath',$pkg) $false 'incompatible host rejected'
+  Remove-Item Env:FUEL_MOCK_VERSION
+  Assert (!(Test-Path (Join-Path $tmp 'calls.txt'))) 'incompatible host made no plugin changes'
+  Run $install @('-PackagePath',$pkg) $true 'candidate install verified'
   $dirs=@(Get-ChildItem (Join-Path $env:DSH_HOME 'fuel-backups') -Directory)
   Assert ($dirs.Count -eq 1) 'one non-overwritten snapshot'
   $d=$dirs[0].FullName

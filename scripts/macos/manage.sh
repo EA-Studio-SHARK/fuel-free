@@ -14,6 +14,10 @@ for p in "$root" "$root/profiles" "$profile" "$root/fuel-packages" "$root/fuel-b
 done
 cd "$resources"
 if [[ "$operation" == add ]]; then
+  case "$("$cli" --version)" in
+    0.2.2-rc.5|0.3.0-rc.1|0.3.0-rc.4|0.4.0-rc.2) ;;
+    *) exit 18 ;;
+  esac
   /usr/bin/shasum -a 256 -c plugin.sha256 >/dev/null || exit 13
 fi
 export DSH_HOME="$root"

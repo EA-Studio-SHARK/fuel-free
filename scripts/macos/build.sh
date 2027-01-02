@@ -16,6 +16,8 @@ echo "$version" > "$res/version.txt"
 cp scripts/macos/manage.sh "$res/"
 cp docs/mac.zh.md "$res/安装与故障帮助.txt"
 cat docs/privacy-and-services.zh.md LICENSE docs/*MIT.txt dist/parser/LICENSE.txt dist/parser/ThirdPartyNoticeText.txt > "$res/隐私与开源声明.txt"
+cp docs/guide.en.md "$res/Setup help.txt"
+cat docs/guide.en.md SECURITY.md LICENSE docs/*MIT.txt dist/parser/LICENSE.txt dist/parser/ThirdPartyNoticeText.txt > "$res/Privacy & licenses.txt"
 swift scripts/macos/Icon.swift "$icons"
 iconutil -c icns "$icons" -o "$res/FUEL.icns"
 cp "$icons/icon_128x128.png" "$res/logo.png"
@@ -28,7 +30,7 @@ cat > "$app/Contents/Info.plist" <<EOF
 <key>CFBundleIdentifier</key><string>cc.anyall.fuel.setup</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>FUEL.icns</string>
-<key>CFBundleVersion</key><string>116.2</string>
+<key>CFBundleVersion</key><string>117.1</string>
 <key>CFBundleShortVersionString</key><string>${version%%-*}</string>
 <key>FuelVersion</key><string>$version</string>
 <key>NSHighResolutionCapable</key><true/>

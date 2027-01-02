@@ -1402,6 +1402,21 @@ function registerWeb(ctx: Parameters<Parameters<Context['inject']>[1]>[0], engin
       json(res, 403, { error: 'same_origin_required' })
       return
     }
+    if(new URL(req.url ?? '/', 'http://localhost').searchParams.get('check')==='tariff'){
+      const rates=engine.publicPricing
+      if(req.method==='GET'){json(res,200,rates.status());return}
+      if(req.method!=='POST'||engine.fixture){json(res,403,{error:'unavailable'});return}
+      try{
+        const b=await settingsBody(req,4096) as {op:string;year:number;dates:unknown}
+        if(b.op==='refresh'){
+          if(Date.now()-rates.status().lastAttempt<60000){json(res,429,rates.status());return}
+          await rates.refresh()
+        }else if(b.op==='calendar')rates.setCalendar(b.year,b.dates)
+        else throw Error()
+        json(res,200,rates.status())
+      }catch{json(res,400,{error:'invalid_tariff'})}
+      return
+    }
     if (req.method === 'GET') {
       try {
         const params = new URL(req.url ?? '', 'http://localhost').searchParams
