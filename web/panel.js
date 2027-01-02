@@ -1,33 +1,43 @@
 import {mountGlassTabs,mountGlassButton,mountGlassSelect} from './glass.js'
+import {controlPanel} from './controls.js'
+import {modelPanel} from './models.js'
+const TAB_MODELS=7,TAB_SPEND=8
 const desktopHost = location.protocol === 'dsh-app:' && location.hostname === 'app'
 const $ = selector => document.querySelector(selector)
-const TAB_OVERVIEW = 0, TAB_SESSIONS = 1, TAB_CACHE = 2, TAB_SETTINGS = 3, TAB_PRO = 4
+const TAB_OVERVIEW = 0, TAB_SESSIONS = 1, TAB_CACHE = 2, TAB_REUSE = 3, TAB_SETTINGS = 5, TAB_SERVICES = 6
 const names = [
   ['Usage overview', '用量概览'], ['Session & diagnostics', '会话分析'],
-  ['Cache analysis', '缓存分析'], ['Settings', '设置中心'], ['FUEL Plans', 'FUEL 方案与授权'],
+  ['Cache analysis', '缓存分析'], ['REUSE Engine', 'REUSE 引擎'],
+  null, ['Settings', '设置中心'], ['Services & community','服务与社区'],
+  ['API Routing','API 路由'],
+  ['FUEL Engine','FUEL 引擎'],
 ]
-let licenseState = null
-let proKeyDraft = '', proActMsg = '', proActErr = false, proActBusy = false
+let reuseLoadError = ''
+let reuseState = null, reuseLoading = false, reuseNotice = '', reuseNoticeErr = false, lastReuseResult = null
+let chosenWorkspace = '', selectedReusePath = ''
+const DEFAULT_SCAN_MODULES = JSON.stringify([
+  { path: 'src/core/pricing.ts', source: 'export interface Rate { uncached: number; output: number }\nexport function calcCost(tokens: number, rate: Rate): number { return (tokens / 1e6) * rate.uncached }' },
+  { path: 'src/api/billing.ts', source: 'import { calcCost, Rate } from "../core/pricing"\nexport function invoice(tokens: number, rate: Rate): string { return "$" + calcCost(tokens, rate).toFixed(4) }' },
+  { path: 'scripts/audit.py', source: 'def summarize_team(calls: int, tokens: int) -> dict:\n    return {"calls": calls, "tokens": tokens}\n' },
+], null, 2)
+let scanDraft = { workspaceId: 'personal-workspace', agentId: 'agent-dev-01', department: '研发部', clearance: 'team', modulesJson: DEFAULT_SCAN_MODULES }
 async function fetchFuelJson(path, init = {}) {
-  const headers = { 'X-DSH-Fuel': '1', ...(init.headers ?? {}) }
-  const r = await fetch(path, { signal: AbortSignal.timeout(12000), cache: 'no-store', ...init, headers })
-  let body = null
-  try { body = await r.json() } catch {}
-  return { ok: r.ok, status: r.status, body }
-}
-async function loadLicense(redraw = true) {
   try {
-    const r = await fetchFuelJson('dsh-fuel/license')
-    if (r.ok && r.body) {
-      const prevUpgraded = Boolean(licenseState?.upgraded || licenseState?.pendingTicket?.tier)
-      licenseState = r.body
-      const nowUpgraded = Boolean(licenseState.upgraded || licenseState.pendingTicket?.tier)
-      if (redraw && (prevUpgraded !== nowUpgraded || tab === TAB_PRO || tab === TAB_SETTINGS)) {
-        chrome()
-        render(true)
-      }
-    }
-  } catch {}
+    const headers = {'X-DSH-Fuel':'1', ...init.headers}
+    const r = await fetch(path, {signal:AbortSignal.timeout(12000),cache:'no-store',...init,headers})
+    try { const body=await r.json(); return {ok:r.ok && body!==null, status:r.status,body} }
+    catch { return {ok:false,status:r.ok?502:r.status,body:{error:t('Unreadable response; retry.','响应无法读取，请重试。')}} }
+  } catch (err) { return {ok:false,status:0,body:{error:String(err?.message??err)}} }
+}
+async function loadReuse(ws = chosenWorkspace) {
+  if (reuseLoading) return
+  reuseLoading=true; reuseLoadError=''
+  try {
+    const q=ws?'?workspace='+encodeURIComponent(ws):''
+    const r=await fetchFuelJson('dsh-fuel/reuse'+q)
+    if(r.ok && r.body?.metrics && Array.isArray(r.body.artifacts)) reuseState=r.body
+    else {reuseState=null;reuseLoadError=r.body?.error??t('Incomplete REUSE data','REUSE 数据不完整')}
+  } finally {reuseLoading=false;if(tab===TAB_REUSE) render(true)}
 }
 const terms = {
   'reported':['Harness usage','Harness 已返回用量'], 'no-usage':['No usage in stream','未收到用量'],
@@ -800,9 +810,10 @@ function attribution(active) {
     ? t('Partial subtotal only (missing cache fields) · Rate metadata: ', '仅已知小计（缺少缓存计费字段，非完整费用）· 费率版本：') + (active.priceVersion ?? '—')
     : active.charges
       ? t('Estimated at request rates · ', '按请求开始时的费率估算 · ') + (active.priceVersion ?? '—')
-      : t('No rate for this call', '本次调用没有可用费率')
+      : active.pricingStatus === 'auto_unavailable' ? t('Automatic reference unavailable: snapshot expired or calendar/model not covered. Verify manual rates or wait for the public-page refresh.', '自动参考价不可用：价格过期或日历/模型未覆盖。请核对手工费率或等待公共价格页刷新。') : t('No rate for this call', '本次调用没有可用费率')
   panel.append(add(el('div'),el('h2',t('Cost by type','分项费用')),table([t('Type','计费项'),'Token','USD'],
     parts.map(([key,label])=>[label,fieldToken(key),fieldCost(key)])),el('small',costFootnote)))
+  if (active.priceReference) panel.append(el('p',t('Rate source at request start: ','请求开始时的价格来源：')+active.priceReference.source+' · '+active.priceReference.verifiedAt+' · '+active.priceReference.applicability,'note'))
   return [island('sources',t('Input and cost for call #','输入来源与费用明细 · 调用 #')+callNumber(state,active),panel)]
 }
 function receiptEvidence(receipt) {
@@ -972,9 +983,12 @@ function overview(data) {
   if (modelFilter) budgetRow.append(el('small',t('All models','全部模型')))
   budgetRow.append(linkButton(t('Budget settings','预算设置'),TAB_SETTINGS))
   summary.append(budgetRow)
+  summary.append(add(el('div',null,'inline'),linkButton(t('Official model tool controls','官方模型节流设置'),TAB_MODELS),linkButton(t('Check rates','检查模型费率'),TAB_SETTINGS)))
+  if (b.missingUsage) summary.append(el('p',t('Usage coverage: ','用量覆盖范围：')+fmt(b.reportedCalls)+'/'+fmt(b.callCount)+t('. Missing reports are excluded, not counted as free calls.','。未上报的调用未计入小计，不能视为免费。'),'note'))
   if (!islandState.has('forecast-overview')) islandState.set('forecast-overview', true)
   const forecastPanel = island('forecast-overview', t('Forecast & budget simulation', '用量预测与预算试算'), () => {
     const wrap = el('div', null, 'forecast-embed')
+    wrap.append(el('p',t('Current or most recent turn · independent of the period and model filters above.','当前或最近回合 · 不随上方周期和模型筛选变化。'),'note'))
     wrap.append(...forecastView(data, true))
     return wrap
   })
@@ -1416,6 +1430,7 @@ function rateEditor(data,markEdited) {
   const labels = {uncached:t('Uncached','未缓存输入'),read:t('Cache read','缓存读取'),
     write:t('Cache write','缓存写入'),output:t('Output','输出')}
   const rowCaps = new WeakMap()
+  const rowReferences = new WeakMap()
   function addRate(key, prices) {
     const name = el('input')
     name.value = key
@@ -1425,6 +1440,14 @@ function rateEditor(data,markEdited) {
     name.addEventListener('input', () => name.classList.remove('input-invalid'))
     const row = add(el('div', null, 'rate-row'),field(t('Provider/model','供应商/模型'),name))
     if (prices?.capabilities) rowCaps.set(row, prices.capabilities)
+    if (prices?.reference) {
+      rowReferences.set(row, prices.reference)
+      name.title = prices.reference.source + ' · ' + prices.reference.verifiedAt + ' · ' + prices.reference.applicability
+      for (const event of ['input','change']) row.addEventListener(event, () => {
+        rowReferences.delete(row)
+        name.title = t('Custom prices; verify against your provider bill.','自定义费率，请按实际服务商账单核对。')
+      })
+    }
     for (const [id,title] of Object.entries(labels)) {
       const input = inputNumber(prices[id], 'any')
       input.required = true
@@ -1448,18 +1471,14 @@ function rateEditor(data,markEdited) {
   function quickAdd(modelKey, preset) {
     const existing = [...rows.children].find(row => row.querySelector('input').value.trim() === modelKey)
     if (existing) {
-      if (preset) {
-        for (const [k, v] of Object.entries(preset)) {
-          const inp = existing.querySelector(`input[name="${k}"]`)
-          if (inp) inp.value = String(v)
-        }
-        markEdited()
-      } else existing.querySelector('input[name=uncached]')?.focus()
+      // Preserve configured and unsaved custom prices when adding a template.
+      existing.querySelector('input[name=uncached]')?.focus()
       return
     }
     const added = addRate(modelKey, preset ?? {})
     if (!preset) added.firstPrice.focus()
     markEdited()
+    return true
   }
   function read() {
     rows.querySelectorAll('.input-invalid').forEach(node => node.classList.remove('input-invalid'))
@@ -1480,6 +1499,7 @@ function rateEditor(data,markEdited) {
       const entry = Object.fromEntries(rates.map(input => [input.name,Number(input.value)]))
       const caps = rowCaps.get(row)
       if (caps) entry.capabilities = caps
+      if (rowReferences.has(row)) entry.reference = rowReferences.get(row)
       routes[name] = entry
     }
     return routes
@@ -1493,21 +1513,25 @@ let modelSize=['regular','hidden'].includes(savedSize)?savedSize:'compact'
 document.documentElement.dataset.modelSize=modelSize
 $('#model-list').hidden=modelSize==='hidden'
 const RATE_PRESETS = {
-  deepseekAccount: {
-    label: ['+ DeepSeek Harness account rates', '+ DeepSeek 官方账号参考价'],
+  deepseekAuto: {
+    label: ['+ DeepSeek API automatic peak/off-peak', '+ DeepSeek API 自动峰谷'],
     routes: {
-      'deepseek-account/deepseek-flash': { uncached: 0.14, read: 0.0028, write: 0, output: 0.56 },
-      'deepseek-account/deepseek-v4-pro': { uncached: 0.55, read: 0.14, write: 0, output: 2.19 },
-      'deepseek-account/deepseek-chat': { uncached: 0.27, read: 0.07, write: 0, output: 1.1 },
-      'deepseek-account/deepseek-reasoner': { uncached: 0.55, read: 0.14, write: 0, output: 2.19 },
+      'deepseek-official/deepseek-flash': { uncached: 0.15, read: 0.003, output: 0.6 },
+      'deepseek-official/deepseek-v4-pro': { uncached: 0.66, read: 0.022, output: 1.98 },
     },
   },
   deepseek: {
-    label: ['+ DeepSeek API rates', '+ DeepSeek API 参考价'],
+    label: ['+ DeepSeek API off-peak (verified 2027-01-01)', '+ DeepSeek API 谷时（2027-01-01核对）'],
     routes: {
-      'deepseek-official/deepseek-chat': { uncached: 0.27, read: 0.07, write: 0, output: 1.1 },
-      'deepseek-official/deepseek-reasoner': { uncached: 0.55, read: 0.14, write: 0, output: 2.19 },
-      'deepseek-official/deepseek-flash': { uncached: 0.14, read: 0.035, write: 0, output: 0.55 },
+      'deepseek-official/deepseek-flash': { uncached: 0.15, read: 0.003, output: 0.6 },
+      'deepseek-official/deepseek-v4-pro': { uncached: 0.66, read: 0.022, output: 1.98 },
+    },
+  },
+  deepseekPeak: {
+    label: ['+ DeepSeek API peak (verified 2027-01-01)', '+ DeepSeek API 峰时（2027-01-01核对）'],
+    routes: {
+      'deepseek-official/deepseek-flash': { uncached: 0.3, read: 0.006, output: 1.2 },
+      'deepseek-official/deepseek-v4-pro': { uncached: 1.32, read: 0.044, output: 3.96 },
     },
   },
   openai: {
@@ -1536,22 +1560,22 @@ function downloadFile(filename, content, type) {
 function buildAnonymizedReport(data) {
   return {
     exportedAt: new Date().toISOString(),
-    edition: 'FUEL Free 1.0.1',
-    note: 'Anonymized local telemetry summary only. Zero prompts, source code, or credentials included.',
+    edition:'FUEL Free 1.1.1-rc.5',
+    note:'Pseudonymous aggregate report. Route aliases are local to this export; review timestamps and totals before sharing.',
     mode: data.settings.mode,
     retentionDays: data.settings.retentionDays,
     timeZone: data.activity?.timeZone ?? null,
     period: data.activity?.period ?? period,
     totals: data.activity?.totals ?? null,
     models: (data.activity?.models ?? []).map(m => ({
-      route: m.model, calls: m.callCount, tokens: m.total, cacheHitRate: m.cacheHitRate,
+      route: 'model-'+((data.activity?.models ?? []).indexOf(m)+1), calls: m.callCount, tokens: m.total, cacheHitRate: m.cacheHitRate,
       estimatedUsd: m.estimatedUsd, knownUsd: m.knownUsd, unpricedCalls: m.unpricedCalls,
     })),
-    budgets: data.budget ?? [],
+    budgetCount: (data.budget ?? []).length,
   }
 }
 function exportModelsCsv(data) {
-  const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'
+  const esc = v => '"' + String(v ?? '').replace(/^[\s]*[=+\-@\t\r]/, m => "'"+m).replace(/"/g, '""') + '"'
   const header = ['route', 'calls', 'tokens', 'cache_read_tokens', 'cache_hit_rate', 'estimated_usd', 'known_usd', 'unpriced_calls']
   const rows = (data.activity?.models ?? []).map(m => [
     m.model, m.callCount, m.total, m.read, m.cacheHitRate ?? '', m.estimatedUsd ?? '', m.knownUsd ?? '', m.unpricedCalls,
@@ -1643,11 +1667,9 @@ function settingsView(data) {
   let savedDays=config.retentionDays
   const form = el('form', null, 'settings-form')
 
-  const totalCalls = data.activity?.totals?.callCount ?? 0
-  const totalSessions = data.sessions?.length ?? 0
-  const editionLabel = (licenseState?.upgraded || licenseState?.pendingTicket?.tier)
-    ? t('FUEL Pro Installed (Restart Harness) · 1.0.0', 'FUEL Pro 已安装（等待重启生效）· 1.0.0')
-    : t('FUEL Free · 1.0.1', 'FUEL Free 免费版 · 1.0.1')
+  const totalCalls = data.activity?.totals?.callCount
+  const totalSessions = data.sessions?.length
+  const editionLabel = t('FUEL Free · 1.1.1-rc.5','FUEL 免费普通版 · 1.1.1-rc.5')
   const overviewBar = add(el('section', null, 'settings-hero'),
     add(el('div', null, 'settings-hero-left'),
       add(el('div', null, 'settings-hero-title'), el('strong', editionLabel)),
@@ -1806,22 +1828,30 @@ function settingsView(data) {
     ...Object.entries(RATE_PRESETS).map(([key, spec]) => action(t(...spec.label), 'rate-preset-' + key, () => {
       const ratesEl = $('[data-island=rates]')
       if (ratesEl) { ratesEl.open = true; islandState.set('rates', true) }
-      for (const [routeKey, priceObj] of Object.entries(spec.routes)) editor.quickAdd(routeKey, priceObj)
-      if (!version.value || version.value === 'unconfigured') version.value = 'ref-template-v1'
+      let added = 0
+      for (const [routeKey, priceObj] of Object.entries(spec.routes)) {
+        if (key === 'deepseek' || key === 'deepseekPeak' || key === 'deepseekAuto') {
+          if (![...data.activity.routes,...data.models.map(m=>m.model)].includes(routeKey)) continue
+          if (editor.quickAdd(routeKey, { ...priceObj, write: 0, reference: {
+            source: 'https://api-docs.deepseek.com/quick_start/pricing/',
+            verifiedAt: '2027-01-01', applicability: key === 'deepseekAuto' ? 'public-api-auto' : key === 'deepseekPeak' ? 'public-api-peak' : 'public-api-offpeak',
+          } })) added++
+        } else if (editor.quickAdd(routeKey, priceObj)) added++
+      }
+      if (!added) { status.textContent = t('No missing matching routes. Existing prices are preserved. Account prices require a verified account rate.', '没有缺价的匹配路由，已有价格已保留。账号价格请按实际账单核实。'); return }
+      version.value = (key === 'deepseek' || key === 'deepseekPeak' || key === 'deepseekAuto') ? 'deepseek-api-20270101-'+(key === 'deepseekAuto'?'auto':key === 'deepseekPeak'?'peak':'offpeak') : 'legacy-template-unverified'
       ratesEl?.scrollIntoView({ block: 'nearest' })
     }, 'chip')))
   const coveragePanel=panel(t('Model pricing','模型计价与费率库'),el('p',
-    t('Rate changes apply to future calls only. Reference templates are editable starting points.',
-      '修改仅对后续调用生效。公开参考价模板导入后可随时按实际账单微调。')))
-  const editionCard = add(el('section', null, 'edition-card'),
-    el('h2', (licenseState?.upgraded || licenseState?.pendingTicket?.tier)
-      ? t('FUEL Pro Installed · Restart Required', 'FUEL Pro 已就绪 · 重启 Harness 生效')
-      : t('FUEL Free · Permanent Open Core', 'FUEL Free · 永久开源免费版')),
-    el('p', (licenseState?.upgraded || licenseState?.pendingTicket?.tier)
-      ? t('Pro package and machine-bound ticket are installed. Restart DeepSeek Harness to enable all Pro features.', 'Pro 扩展包与本机授权凭证已安装。请重启 DeepSeek Harness 以启用全部 Pro 功能。')
-      : t('Free focuses on clear visibility: real-time monitoring, forecasts, cache analytics and flame graphs. Upgrade to Pro with a one-time code for auto-download & install.','免费版专注看清消耗（监控、预测、缓存、火焰图与双币估算）；输入一次性激活码可联网核销并自动下载升级至 Pro。')),
-    add(el('div', null, 'inline'),
-      action(t('Upgrade / Activate Pro →', '升级 Pro / 输入激活码 →'), 'settings-open-pro', () => goTo(TAB_PRO), 'btn-primary')))
+    t('Rate changes apply only to future calls. DeepSeek API templates verified 2027-01-01 at api-docs.deepseek.com/quick_start/pricing. Peak hours are weekdays 01–04 and 06–10 UTC excluding Chinese public holidays. The auto template resolves at request start with the reviewed 2027 China holiday calendar, refreshes only the fixed official pricing page at most daily while used, and stops estimating if the snapshot is over 30 days old or calendar coverage expires. Manual templates remain fixed. No keys or project content are sent to the pricing page. Harness account prices are unverified and have no account template; other legacy templates are historical examples; verify your endpoint and bill before saving.',
+      '修改仅对后续调用生效。DeepSeek API 模板核对于2027-01-01，来源 api-docs.deepseek.com/quick_start/pricing。工作日UTC 01–04、06–10为峰时（中国法定节假日除外），自动模板按请求开始时间及已核对2027中国节假日切换，使用时最多每日检查一次固定官方价格页，不发送密钥或项目内容；价格超过30天或日历超范围时停止估价。手工峰谷模板保持固定。Harness账号价格尚未核实，不提供账号参考模板；其他历史模板不自动应用到账号或自定义端点。请先核对适用价格再保存。')))
+  const editionCard = add(el('section',null,'edition-card'),
+    el('h2',t('Free personal tools','免费个人工具')),
+    el('p',t('Use the local engine with the built-in model. Only add a provider when you need API routing. REUSE keeps checked findings available across sessions.','使用官方模型即可开启本地节流。需要自选模型路由时再配置 API；跨会话继续项目时可使用个人 REUSE。')),
+    add(el('div',null,'inline'),
+      action(t('Engine & routing','本地引擎与 API 路由'),'settings-open-models',()=>goTo(TAB_MODELS),'btn-primary'),
+      action(t('Personal REUSE','个人 REUSE'),'settings-open-reuse',()=>goTo(TAB_REUSE),'btn-secondary'),
+      action(t('Services & community','服务与社区'),'settings-open-services',()=>goTo(TAB_SERVICES),'btn-secondary')))
   form.append(overviewBar, add(el('div', null, 'split'),
       add(el('div', null, 'settings-col'), panel(t('Budget alerts', '预算风控与提醒'), budgets), appearance()),
       add(el('div', null, 'settings-side'), runtime, coveragePanel, editionCard)),
@@ -1936,282 +1966,395 @@ function settingsView(data) {
     }))
   coveragePanel.append(description, coverageMeter, missingChips, presetChips)
   return [form,
+    island('controls',t('Budgets, routing, reuse and billing','预算拦截、模型路由、复用与对账'),()=>controlPanel(t,fetchFuelJson,el)),
     island('privacy', t('Privacy and compatibility', '隐私与兼容性'), el('p',
       t('Metrics and fingerprints stay local by default. Optional task memory saves short excerpts of answers locally. Reused excerpts enter the model context. Original history stays in Harness.',
         '默认在本机存储统计和指纹。开启任务记忆后会在本机保存回答片段，复用的片段会进入模型上下文。原始历史保留在 Harness。')))]
 }
 
-let upgradePlan = 'pro'
-let billingCycle = 'annual'
-const SUB_ICONS = {
-  sparkle: 'M12 3l1.8 4.9L18.7 9.7l-4.9 1.8L12 16.4l-1.8-4.9L5.3 9.7l4.9-1.8L12 3zM18.5 16l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z',
-  cube: 'M12 2l8.5 4.8v10.4L12 22l-8.5-4.8V6.8L12 2zm0 9.6l8.3-4.7M12 11.6V22m0-10.4L3.7 6.9',
-  building: 'M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 11h2a2 2 0 0 1 2 2v8M2 21h20M8 7h4M8 11h4M8 15h4',
-  gauge: 'M12 14l3.8-3.8M3.4 18.8a10 10 0 1 1 17.2 0',
-  chart: 'M3 17l6-6 4 4 8-8M17 7h4v4',
-  flame: 'M12 2.5c.6 3.5-2 5.4-2 8.4a4 4 0 1 0 8 0c0-2-1-3.5-2-5-1 1.9-2.4 2.4-4-.5V2.5z',
-  code: 'M16 18l6-6-6-6M8 6l-6 6 6 6',
-  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 1 1 8 0v4',
-  brain: 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
-  git: 'M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9',
-  users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
-  key: 'M21 2l-2 2m-7.6 7.6a5.5 5.5 0 1 1-7.8 7.8 5.5 5.5 0 0 1 7.8-7.8zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4',
-  api: 'M9 3v5m6-5v5M5 8h14v3a7 7 0 0 1-14 0V8zm7 10v3',
-  shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zm-3-10l2 2 4-4',
-  cpu: 'M4 4h16v16H4zM9 9h6v6H9zM9 1v3m6-3v3M9 20v3m6-3v3M20 9h3m-3 6h3M1 9h3m-3 6h3',
-  up: 'M12 19V5m-6 6l6-6 6 6',
-}
-function subIcon(name, size = 18) {
-  return add(svg('svg', {
-    viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor',
-    'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
-  }), svg('path', { d: SUB_ICONS[name] ?? SUB_ICONS.sparkle }))
+function servicesView(){
+  const website=el('a',t('Visit AnyAll ↗','访问 AnyAll 官网 ↗'),'btn-secondary')
+  website.href='https://anyall.cc/';website.target='_blank';website.rel='noopener noreferrer'
+  const qr=el('img')
+  qr.src='dsh-fuel/community-qq.jpg';qr.alt=t('AnyAll FUEL QQ community invitation, group 1139782541','AnyAll FUEL交流群入群二维码，群号1139782541')
+  qr.width=280;qr.style.maxWidth='100%';qr.style.height='auto';qr.loading='lazy'
+  const invitation=add(el('details'),el('summary',t('View QQ group invitation','查看 QQ 群入群二维码')),qr)
+  return [panel(t('Services & community','服务与社区'),
+    el('p',t('FUEL personal features are free and open source.','FUEL 普通版个人功能免费开源。')),
+    el('p',t('Explore AI tools and developer resources. Community availability is listed on the website.','探索 AI 工具与开发者资源，社区开放状态见官网。')),
+    el('p',t('AnyAll FUEL community · QQ group 1139782541. Discuss usage, share ideas and report issues.','AnyAll FUEL交流群 · QQ 群 1139782541，交流用法、反馈问题、分享建议。')),
+    action(t('Copy QQ group number','复制群号'),'copy-qq',async()=>{try{await navigator.clipboard.writeText('1139782541')}catch{alert(t('QQ group number: 1139782541','QQ 群号：1139782541'))}},'btn-secondary'),
+    invitation,
+    el('p',t('Joining is optional. Never share API keys, passwords, databases or complete private logs. Paid services and formal support are not open; no response-time guarantee.','加群自愿，不影响免费使用。请勿发送密钥、密码、数据库或完整私有日志。收费服务和正式客服暂未开放，不承诺即时响应。')),
+    add(el('div',null,'inline'),website,...[['Documentation ↗','使用文档 ↗','https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/user-guide.zh.md'],['Report an issue ↗','提交反馈 ↗','https://github.com/EA-Studio-SHARK/fuel-free/issues'],['Privacy & data ↗','隐私与数据 ↗','https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/data-lifecycle.zh.md'],['Usage boundaries ↗','使用边界 ↗','https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/service-boundaries.zh.md']].map(([en,zh,href])=>{const a=el('a',t(en,zh),'btn-secondary');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}))) ]
 }
 
-function proView(data) {
-  const upgraded = Boolean(licenseState?.upgraded || licenseState?.pendingTicket?.tier)
-  const pendingInfo = licenseState?.upgradedInfo ?? licenseState?.pendingTicket
-
-  const focusActivation = (plan) => {
-    upgradePlan = plan
-    if (plan === 'enterprise') islandState.set('pro-details', true)
-    render(true)
-    requestAnimationFrame(() => {
-      const box = $('#license-activation-box')
-      box?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      box?.querySelector('input')?.focus({ preventScroll: true })
-    })
+let reuseFolderInputEl = null
+let handoffOpen = false
+const lastAgent=localStorage.getItem('fuel-handoff-agent')
+let handoffTarget = ['codex','claude-code','deepseek-harness'].includes(lastAgent)?lastAgent:'codex'
+let handoffData = null
+function openReuseFolderPicker(onFiles) {
+  if (!reuseFolderInputEl) {
+    reuseFolderInputEl = el('input')
+    reuseFolderInputEl.type = 'file'
+    reuseFolderInputEl.multiple = true
+    reuseFolderInputEl.setAttribute('webkitdirectory', '')
+    reuseFolderInputEl.hidden = true
+    document.body.append(reuseFolderInputEl)
   }
+  reuseFolderInputEl.value = ''
+  reuseFolderInputEl.onchange = () => {
+    const files = Array.from(reuseFolderInputEl.files ?? [])
+    if (files.length) void onFiles(files)
+  }
+  reuseFolderInputEl.click()
+}
 
-  const subHead = add(el('section', null, 'sub-head'),
-    el('h1', t('Choose your FUEL plan', '选择你的 FUEL 方案')),
-    el('p', t('Independent third-party local efficiency & BYOK routing tool (not affiliated with DeepSeek). Open-source Free edition with 1-click online upgrade to Pro.', '独立第三方本地效率与 BYOK 路由工具（非 DeepSeek 官方出品）。当前为开源 Free 版，支持一次性激活码联网自动升级至 Pro。')))
+function reuseView(data) {
+  if (!reuseState && reuseLoadError) return [panel(t('REUSE unavailable','REUSE 暂不可用'),
+    el('p',reuseLoadError),action(t('Retry','重试'),'retry-reuse',()=>loadReuse(),'btn-secondary'))]
+  if (!reuseState) {if(!reuseLoading) void loadReuse();return [empty(t('Loading REUSE…','正在读取 REUSE…'))]}
+  const m = reuseState.metrics ?? {}
+  const mode = reuseState.reuseMode ?? (reuseState.autoCapture === false ? 'off' : 'unknown')
+  const live = reuseState.liveStats ?? {}
+  const liveLog = reuseState.liveLog ?? []
+  const arts = reuseState.artifacts ?? []
+  const workspaces = reuseState.workspaces ?? []
 
-  const buildCard = ({ cls, iconName, name, badge, price, unit, tagline, ctaLabel, ctaCls, ctaKey, onCta, features }) => {
-    const featList = el('ul', null, 'sub-features')
-    for (const [fIcon, boldText, restText] of features) {
-      const textBox = el('div', null, 'sub-feat-text')
-      textBox.append(el('b', boldText))
-      if (restText) textBox.append(document.createTextNode(' ' + restText))
-      featList.append(add(el('li', null, 'sub-feat'), add(el('span', null, 'sub-feat-icon'), subIcon(fIcon, 17)), textBox))
+  const runReuseOp = async (payload, okMsg) => {
+    reuseNotice = t('Working…', '处理中…'); reuseNoticeErr = false; render(true)
+    const r = await fetchFuelJson('dsh-fuel/reuse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+    if (r.ok && r.body) {
+      reuseState = { ...reuseState, ...r.body }
+      lastReuseResult = r.body
+      reuseNotice = typeof okMsg === 'function' ? okMsg(r.body) : okMsg
+      reuseNoticeErr = false
+    } else {
+      reuseNotice = t('Failed: ', '失败：') + (r.body?.error ?? r.status)
+      reuseNoticeErr = true
     }
-    return add(el('section', null, 'sub-card' + (cls ? ' ' + cls : '')),
-      add(el('div', null, 'sub-card-top'),
-        add(el('div', null, 'sub-plan-title'), add(el('span', null, 'sub-plan-icon'), subIcon(iconName, 18)), el('span', name)),
-        el('span', badge, 'sub-badge')),
-      add(el('div', null, 'sub-price-row'),
-        el('span', price, 'sub-price'),
-        el('span', unit, 'sub-price-unit')),
-      el('p', tagline, 'sub-tagline'),
-      action(ctaLabel, ctaKey, onCta, 'sub-cta ' + ctaCls),
-      el('div', null, 'sub-divider'),
-      featList)
+    render(true)
   }
 
-  const buyUrl = typeof licenseState?.buyUrl === 'string' ? licenseState.buyUrl.trim() : ''
-  const cards = add(el('div', null, 'sub-cards'),
-    buildCard({
-      cls: '',
-      iconName: 'cube',
-      name: 'Free',
-      badge: upgraded ? t('Free Forever', '永久免费') : t('Current plan', '当前方案'),
-      price: t('$0', '¥0'),
-      unit: t('/ month · Open source', '/ 月 · 开源永久免费'),
-      tagline: t('Clear visibility into every Token and cost — see where money goes at a glance.',
-        '看到就好：实时看清每次调用、缓存命中、预算风险与双币费用估算。'),
-      ctaLabel: t('Your current plan', '当前使用版本'),
-      ctaCls: 'is-current',
-      ctaKey: 'tier-cta-free',
-      onCta: () => goTo(TAB_OVERVIEW),
-      features: [
-        ['gauge', t('Real-time Token & dual-currency cost', '实时 Token 与双币费用监控'), t('— CNY ¥ / USD $ + official presets', '· 人民币/美元切换与官方账号参考价')],
-        ['chart', t('Forecast & budget risk alerts', '消耗预测与预算预警'), t('— spike detection & What-If', '· 尖峰检测与预算试算')],
-        ['flame', t('Session timeline & cache diagnostics', '会话诊断与缓存分析'), t('— Token flame graph & drop alerts', '· 调用时间线与火焰图')],
-        ['code', t('Local code focus & read reuse', '代码按需精读'), t('— TS/Python targeted excerpts', '· TS/Python 精准截取与同回合复用')],
-        ['lock', t('100% local SQLite privacy', '100% 本机隐私存储'), t('— zero cloud prompt upload', '· 本地 SQLite，零对话上传')],
-      ],
-    }),
-    buildCard({
-      cls: 'is-popular',
-      iconName: 'sparkle',
-      name: 'Pro',
-      badge: t('One-time buyout', '一次性买断'),
-      price: t('$29', '¥199'),
-      unit: t('one-time · perpetual license', '一次性买断 · 永久授权'),
-      tagline: t('Built to save Tokens — RTK-grade log compactor, local BYOK API routing, 14-dim auto model router, full docs & 1-on-1 onboarding.', '三大核心省钱能力：省 Token 引擎 + 纯本地 API 路由 + 自动分配模型，附完整文档指导与 1 对 1 专属指导。'),
-      ctaLabel: upgraded ? t('Pro Installed · Restart Harness', 'Pro 已安装 · 请重启生效')
-        : buyUrl ? t('Buy Pro (One-time) →', '购买 Pro 激活码 →')
-        : t('Buy Pro (One-time) / Enter Code', '购买 / 输入激活码升级 Pro'),
-      ctaCls: 'is-primary',
-      ctaKey: 'tier-cta-pro',
-      onCta: () => {
-        if (buyUrl) window.open(buyUrl, '_blank', 'noopener,noreferrer')
-        else focusActivation('pro')
-      },
-      features: [
-        ['brain', t('FUEL Token-Saving Engine', 'FUEL 省 Token 引擎'), t('Smart terminal/test/failure-log denoising (keeps full error stack), search compaction & loop guard', '终端/测试/失败日志智能降噪（保堆栈去冗余）、搜索结果精简与防空转')],
-        ['api', t('Local BYOK API Routing & Model Manager', '纯本地 API 路由与模型管理'), t('19 domestic/global/local gateway presets, per-model chat test, 1-click Harness/Claude/Codex sync', '19 个国内外及开源本地预设、单模型实测，一键接入 Harness/Claude/Codex')],
-        ['git', t('14-Dim Auto Model Router (fuel/auto)', '自动分配模型（14 维复杂度路由）'), t('Routes simple/background calls to cheap fast models & complex edits to coding/reasoning models (Eco/Balanced/Quality)', '按 6 档任务自动分配低价/编程/推理模型，支持省钱/均衡/质量三档与离线模拟')],
-        ['users', t('Full Docs & 1-on-1 Personal Guidance', '完整文档指导 + 1 对 1 专属指导'), t('Step-by-step setup guides, rate & routing playbooks, plus 1-on-1 configuration assistance', '提供完整配置与调优文档指导，并包含 1 对 1 专属接入与排障指导')],
-      ],
-    }),
-    buildCard({
-      cls: 'is-enterprise',
-      iconName: 'building',
-      name: 'Enterprise',
-      badge: t('TBD', '待定'),
-      price: t('Contact us', '联系我们'),
-      unit: t('Pricing TBD · Custom scope', '方案待定 · 按需定制'),
-      tagline: t('Manage people, Tokens and security — org/dept/PC quotas, outbound DLP leak guard, signed policy push & custom 1-on-1 onboarding.', '管人、管 Token、管安全：组织部门与成员电脑配额分摊、出网敏感防泄漏、签名策略下发、防篡改审计与专属 1 对 1 部署指导。'),
-      ctaLabel: t('Contact us / Activate key', '联系我们 / 激活企业密钥'),
-      ctaCls: 'is-ent',
-      ctaKey: 'tier-cta-ent',
-      onCta: () => focusActivation('enterprise'),
-      features: [
-        ['building', t('Org directory, LAN pairing & CSV allocation', '管人管预算 · 组织并联与分摊'), t('Departments, member devices, quotas, LAN/offline sync & CSV cost export', '部门/项目/成员电脑配额、局域网与异地离线并联及成本表导出')],
-        ['shield', t('Outbound DLP security guard', '管安全 · 出网防泄漏守卫'), t('Warn, redact or block API keys, PEM private keys, DB URLs & custom terms', '自动识别并告警/脱敏/拦截 API Key、私钥、数据库连接串与企业敏感词')],
-        ['key', t('Signed central policy & SHA-256 audit chain', '签名策略下发与防篡改审计链'), t('HMAC-SHA256 signed allowlist/DLP policy bundles + tamper-evident audit log', '主控机一键签发模型白名单与安全策略包，SHA-256 链式防篡改校验')],
-        ['users', t('Dedicated onboarding & 1-on-1 enterprise guidance', '企业文档与 1 对 1 专属部署指导'), t('Custom rollout documentation, quota planning & dedicated technical guidance', '提供企业级落地文档、配额规划与 1 对 1 专属技术指导')],
-      ],
+  // Chunked local project pre-warming (batches <= 350KB so real large repos NEVER hit body limits)
+  const prewarmFolder = async (rawFiles) => {
+    const SKIP_RE = /(?:^|\/)(?:node_modules|\.git|dist|build|\.next|\.venv|__pycache__|coverage|vendor|\.turbo|target|out)(?:\/|$)/i
+    const EXT_RE = /\.(?:[cm]?[jt]sx?|py|go|rs|java|vue|c|cpp|h|cs|html?|css|scss|less|json|md|sql|ya?ml)$/i
+    const picked = []
+    let folderName = 'local-project'
+    for (const f of rawFiles) {
+      const rel = String(f.webkitRelativePath || f.name).replace(/\\/g, '/')
+      if (rel.includes('/')) folderName = rel.split('/')[0] || folderName
+      if (SKIP_RE.test(rel) || !EXT_RE.test(rel) || f.size > 110_000 || f.size < 40) continue
+      picked.push({ f, rel: rel.includes('/') ? rel.split('/').slice(1).join('/') : rel })
+      if (picked.length >= 200) break
+    }
+    if (!picked.length) {
+      reuseNotice = t('No supported code files found.', '所选目录未找到常见源码文件。')
+      reuseNoticeErr = true; render(true); return
+    }
+    let done = 0, totalIndexed = 0, skipped = 0, failed = 0
+    const batches = []
+    let curBatch = [], curBytes = 0
+    for (const item of picked) {
+      try {
+        const src = await item.f.text()
+        const b = src.length
+        if (curBatch.length >= 30 || curBytes + b > 360_000) {
+          if (curBatch.length) batches.push(curBatch)
+          curBatch = []; curBytes = 0
+        }
+        curBatch.push({ path: item.rel, source: src })
+        curBytes += b
+      } catch {skipped++}
+    }
+    if (curBatch.length) batches.push(curBatch)
+    for (const batch of batches) {
+      reuseNotice = t('Indexing ', '正在预热 ') + folderName + ` (${done}/${picked.length})…`
+      reuseNoticeErr = false; render(true)
+      const r = await fetchFuelJson('dsh-fuel/reuse', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ op: 'index_project', workspaceId: folderName, modules: batch }),
+      })
+      if (r.ok && r.body) {
+        reuseState = { ...reuseState, ...r.body }
+        totalIndexed += (r.body.computed?.length ?? 0) + (r.body.reused?.length ?? 0)
+      } else {failed+=batch.length}
+      done += batch.length
+    }
+    chosenWorkspace = ''
+    await loadReuse('')
+    reuseNotice = t('Pre-warmed "', '已预热「') + folderName + t('" (', '」（') + fmt(totalIndexed) + t(' files).', ' 个文件）。')
+    if(failed||skipped){
+      reuseNotice=t('Partial indexing. Completed: ','仅部分索引完成。成功：')+totalIndexed+t(' · read failures: ','；文件读取失败：')+skipped+t(' · unsaved: ','；未写入：')+failed+t('. Retry the affected project.','。可重新选择项目重试。')
+    }
+    reuseNoticeErr = Boolean(failed||skipped); render(true)
+  }
+
+  // 1. Clean Single-Row Mode & Action Bar
+  const modeSwitch = add(el('div', null, 'segments'),
+    ...[
+      ['active', t('Active reuse', '主动复用')],
+      ['observe', t('Observe Only', '仅观察')],
+      ['off', t('Off', '关闭')],
+    ].map(([val, labelText]) => {
+      const b = action(labelText, 'reuse-mode-' + val, () =>
+        runReuseOp({ op: 'set_mode', mode: val }, val === 'active' ? t('Active reuse enabled.', '已开启主动复用。') : val === 'observe' ? t('Switched to observe mode.', '已切换为仅观察模式。') : t('REUSE Engine turned off.', '已关闭REUSE 引擎。')), '')
+      b.setAttribute('aria-pressed', String(mode === val))
+      return b
     }))
 
-  const licBox = el('section', null, 'license-box' + (upgraded ? ' is-active' : ''))
-  licBox.id = 'license-activation-box'
-  if (upgraded) {
-    licBox.append(
-      add(el('div', null, 'license-head'),
-        add(el('div'),
-          el('h2', t('FUEL Pro Installed · Restart Harness', '✓ 激活成功！已自动下载校验并安装 FUEL Pro')),
-          el('p', t('✓ Activated! FUEL Pro has been downloaded, SHA-256 verified, and installed. Please restart DeepSeek Harness to unlock all Pro features!', '✓ 激活成功！已自动下载校验并安装 FUEL Pro，请重启 DeepSeek Harness 即可使用全部 Pro 功能！')))),
-      add(el('div', null, 'license-meta'),
-        add(el('span'), document.createTextNode(t('Organization: ', '授权组织：')), el('strong', pendingInfo?.org ?? '—')),
-        add(el('span'), document.createTextNode(t('Tier: ', '版本：')), el('strong', String(pendingInfo?.tier ?? 'pro').toUpperCase())),
-        add(el('span'), document.createTextNode(t('Machine ID: ', '本机指纹：')), el('strong', licenseState?.machineHint ?? '—'))),
-      el('small', proActMsg || t('✓ Activated! FUEL Pro downloaded, verified, and installed. Please restart DeepSeek Harness to unlock all Pro features!', '✓ 激活成功！已自动下载校验并安装 FUEL Pro，请重启 DeepSeek Harness 即可使用全部 Pro 功能！'), 'save-status'))
-  } else {
-    const keyInput = el('input')
-    keyInput.type = 'text'
-    keyInput.value = proKeyDraft
-    keyInput.disabled = proActBusy
-    keyInput.dataset.key = 'license-key-input'
-    keyInput.placeholder = t('Paste your one-time activation code (FUEL-XXXX-XXXX-XXXX)', '粘贴一次性激活码（FUEL-XXXX-XXXX-XXXX）')
-    keyInput.addEventListener('input', () => { proKeyDraft = keyInput.value })
-    const actBtn = action(
-      proActBusy ? t('Verifying online and fetching Pro bundle…', '正在联网核销并拉取 Pro 扩展包…') : t('Verify & Auto-Upgrade to Pro', '验证并自动下载升级 Pro'),
-      'lic-activate-btn',
-      async () => {
-        if (proActBusy) return
-        const key = keyInput.value.trim()
-        if (!key) { proActMsg = t('Please enter an activation code.', '请输入一次性激活码。'); proActErr = true; render(true); return }
-        proActBusy = true
-        proActMsg = t('Verifying online and fetching Pro bundle…', '正在联网核销并拉取 Pro 扩展包…')
-        proActErr = false
-        render(true)
-        try {
-          const r = await fetchFuelJson('dsh-fuel/license', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'activate', key }) })
-          if (r.ok && (r.body?.upgraded || r.body?.ok)) {
-            proKeyDraft = ''
-            proActMsg = t('✓ Activated! FUEL Pro downloaded, verified, and installed. Please restart DeepSeek Harness to unlock all Pro features!', '✓ 激活成功！已自动下载校验并安装 FUEL Pro，请重启 DeepSeek Harness 即可使用全部 Pro 功能！')
-            proActErr = false
-            await loadLicense(false)
-            chrome()
-            render(true)
-          } else {
-            const reasonMap = {
-              invalid_code_format: t('Invalid code format (use FUEL-XXXX-XXXX-XXXX).', '一次性激活码格式应为 FUEL-XXXX-XXXX-XXXX。'),
-              invalid_format: t('Invalid activation code format.', '激活码格式无效。'),
-              code_not_found: t('Activation code not found. Please check for typos.', '激活码不存在，请核对是否输错字符。'),
-              code_already_used: t('This activation code is already bound to another computer (1 device per code). Contact the seller to unbind.', '该激活码已被其他电脑使用（一码一台）。如需换机请联系卖家解绑。'),
-              code_revoked: t('This activation code has been revoked.', '该激活码已被停用或拉黑。'),
-              code_expired: t('This activation code has expired.', '该激活码已过有效期。'),
-              sha256_mismatch: t('Downloaded Pro bundle SHA-256 verification failed. Installation aborted.', 'Pro 安装包完整性校验失败（SHA-256 不一致），已中止安装。'),
-              network_error: t('Cannot reach activation server. Check your network and retry.', '无法连接云端激活服务器，请检查网络后重试。'),
-              bundle_unavailable: t('Pro bundle is currently unavailable on the server.', '云端暂未上传 Pro 安装包，请联系卖家确认。'),
-              download_failed: t('Failed to download Pro bundle. You can retry on this same PC.', '拉取 Pro 安装包超时，同一台电脑可重新点击激活重试。'),
-              dsh_cli_not_found: t('Pro bundle downloaded and verified, but dsh CLI was not detected automatically.', '已校验并下载 Pro 安装包，但未自动检测到 dsh CLI。'),
-              auto_install_failed: t('Pro bundle downloaded and verified, but automatic install failed. Close Harness and retry.', 'Pro 安装包已下载并校验，但自动覆盖安装失败，请关闭 Harness 后重试。'),
-              machine_mismatch: t('This ticket is bound to another computer.', '该授权凭证已绑定其他电脑，无法在本机使用。'),
-              invalid_signature: t('Signature verification failed.', '数字签名校验失败，凭证无效或被篡改。'),
-              expired: t('This license has expired.', '该授权凭证已过期。'),
-              invalid_claims: t('License payload claims are invalid.', '授权声明内容无效。'),
-            }
-            proActMsg = reasonMap[r.body?.error] || r.body?.message || t('Activation failed. Please verify your code and retry.', '激活失败，请检查激活码后重试。')
-            proActErr = true
-            render(true)
-          }
-        } finally {
-          proActBusy = false
-        }
-      },
-      'btn-primary'
-    )
-    actBtn.disabled = proActBusy
-    licBox.append(
-      add(el('div', null, 'license-head'),
-        add(el('div'),
-          el('h2', t('Activate One-Time Code & Auto-Upgrade to Pro', '输入一次性激活码 · 自动联网升级至 Pro')),
-          el('p', t('Paste the one-time activation code you received after purchase (FUEL-XXXX-XXXX-XXXX). After online verification and machine binding, Pro will be downloaded, verified, and installed automatically.', '粘贴您购买后收到的一次性激活码（FUEL-XXXX-XXXX-XXXX），联网核销绑定本机后将自动下载校验并升级至 Pro')))),
-      add(el('div', null, 'license-row'), keyInput, actBtn),
-      el('small', proActMsg, 'save-status' + (proActErr ? ' error' : '')))
+  const modeCaption = mode === 'active'
+    ? el('span', t('Eligible files may be compacted. Inspect full-text fallbacks below.', '符合条件的文件可精简；回退全文时可在下方查看原因'), 'dot-status')
+    : mode === 'observe'
+      ? el('span', t('Recording only; model inputs stay unchanged', '仅后台记录，不改动发给模型的内容'), 'dot-status muted')
+      : el('span', t('Paused', '已暂停'), 'dot-status muted')
+
+  const generateHandoff = async (target = handoffTarget) => {
+    handoffTarget = target
+    handoffOpen = true;handoffData=null
+    reuseNotice = t('Building handoff…', '正在生成交接简报…'); reuseNoticeErr = false; render(true)
+    const r = await fetchFuelJson('dsh-fuel/reuse', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ op: 'generate_handoff', targetAgent: target, workspaceId: chosenWorkspace || undefined }),
+    })
+    if (r.ok && r.body?.handoff) {
+      localStorage.setItem('fuel-handoff-agent',target)
+      handoffData = r.body.handoff
+      reuseNotice = t('Handoff ready (', '交接简报已就绪（可继承 ') + fmt(handoffData.counts.inherited) + t(' units).', ' 项）。')
+      reuseNoticeErr = false
+    } else {
+      reuseNotice = t('Failed: ', '生成失败：') + (r.body?.error ?? r.status)
+      reuseNoticeErr = true
+    }
+    render(true)
   }
 
-  const yes = () => el('span', '✓', 'tier-yes')
-  const no = () => el('span', '—', 'tier-no')
-  const rows = [
-    [t('Real-time Token metering, CNY/USD display & official rate presets', '实时 Token 监控、双币展示与官方账号参考价'), yes(), yes(), yes()],
-    [t('Forecast, What-If & cache drop analysis', '消耗预测、试算与缓存掉点分析'), yes(), yes(), yes()],
-    [t('Call timeline, Token flame graph & diagnostics', '调用时间线、Token 火焰图与会话诊断'), yes(), yes(), yes()],
-    [t('Local code focus & repeat-read reuse', '代码按需精读与同回合重复读复用'), yes(), yes(), yes()],
-    [t('RTK-grade Token-saving engine (test/failure log denoising, search trim & loop guard)','FUEL 省 Token 引擎（终端/失败日志智能降噪、搜索精简与防空转）'),no(),yes(),yes()],
-    [t('Local BYOK API routing, model manager & multi-client 1-click sync','纯本地 API 路由、内联模型管理与多客户端一键切换'),no(),yes(),yes()],
-    [t('14-dim automatic model router (Eco/Balanced/Quality) & offline simulator','自动分配模型（14 维复杂度路由、三档策略与离线模拟）'),no(),yes(),yes()],
-    [t('Complete setup documentation & 1-on-1 personal guidance','完整配置调优文档指导 + 1 对 1 专属指导'),no(),yes(),yes()],
-    [t('Optional REUSE Engine & model fingerprint comparison','可选 REUSE 引擎与模型指纹验真'),no(),yes(),yes()],
-    [t('Department/member quotas, PC pairing & cost allocation CSV','部门/成员配额、电脑并联与开支分摊导出'),no(),no(),yes()],
-    [t('Outbound DLP security guard (warn / redact / block)','企业出网安全守卫（敏感密钥告警/脱敏/拦截）'),no(),no(),yes()],
-    [t('Signed central policy push & SHA-256 hash-chain audit','签名策略包集中下发与 SHA-256 防篡改审计链'),no(),no(),yes()],
-  ]
-  const tTotals = data.activity?.totals
-  const copyFeedback = el('small', '', 'save-status')
-  const installCmd = 'dsh plugin --profile desktop add ./dsh-fuel-free-1.0.1.tgz'
-  const detailsIsland = island('pro-details', t('Compare features and review upgrade steps','功能对比与升级步骤'),
-    add(el('div', null, 'pro-compare'), table([t('Capability', '功能维度'), 'Free', 'Pro', 'Enterprise'], rows)),
-    add(el('div', null, 'upgrade-steps'),
-      add(el('div', null, 'upgrade-step'),
-        el('span','01 · BASELINE','pipe-num'),
-        el('strong',t('Record usage','记录当前用量')),
-        el('p',t('Keep a baseline from a completed task.','导出已完成任务的用量，留作对照。')),
-        action(t('Optional: Export Usage Baseline', '可选：导出本机脱敏用量参考（' + fmt(tTotals?.callCount ?? 0) + ' 次）'), 'desk-export-eval', () => {
-          downloadFile(`fuel-${upgradePlan}-baseline-${period}.json`, JSON.stringify({ targetPlan: upgradePlan, ...buildAnonymizedReport(data) }, null, 2), 'application/json;charset=utf-8')
-          copyFeedback.textContent = t('Exported.', '已导出。')
-        }, 'btn-secondary')),
-      add(el('div', null, 'upgrade-step'),
-        el('span','02 · INSTALL','pipe-num'),
-        el('strong',t('Back up before installing','安装前备份')),
-        el('p',t('Verify the package and profile before use.','先确认安装包版本和目标配置，备份现有配置与数据。')),
-        el('div', installCmd, 'code-snippet'),
-        action(t('Copy Install Command', '复制本地升级命令'), 'desk-copy-cmd', async () => {
-          try { await navigator.clipboard.writeText(installCmd); copyFeedback.textContent = t('Copied.', '已复制。') } catch {}
-        }, 'btn-secondary')),
-      add(el('div', null, 'upgrade-step'),
-        el('span','03 · COMPARE','pipe-num'),
-        el('strong',t('Measure net change','比较净消耗')),
-        el('p',t('Compare equal work including retries.','在相同起点用新会话执行同一任务。验收通过后，比较含重试在内的总 Token 和实际账单。命中次数不能换算成省下的钱。')),
-        copyFeedback)))
+  const topBar = add(el('section', null, 'reuse-hero-panel'),
+    add(el('div', null, 'reuse-hero-head'),
+      add(el('div', null, 'reuse-hero-title'), modeSwitch, modeCaption),
+      add(el('div', null, 'reuse-hero-actions'),
+        action(t('Pre-warm Project', '预热本地项目'), 'reuse-pick-folder', () => openReuseFolderPicker(prewarmFolder), 'btn-primary'),
+        action(t('Smart Handoff', '跨智能体交接'), 'reuse-open-handoff', () => void generateHandoff(handoffTarget), 'btn-secondary'),
+        action(t('Clear', '清空记录'), 'reuse-clear', () => {
+          if (!confirm(t('Clear all REUSE records and memorized files?', '确认清空复用记录与已记忆单元？'))) return
+          chosenWorkspace = ''; handoffData = null; handoffOpen = false
+          void runReuseOp({ op: 'clear' }, t('Cleared.', '已清空。'))
+        }, 'text-button'))))
 
-  const qr = el('img', null, 'contact-qr')
-  qr.src = 'dsh-fuel/contact-qr.png'
-  qr.alt = t('Contact us QR code', '联系我们二维码')
-  qr.loading = 'lazy'
-  const contactBox = island('contact-qr', t('Contact us · Scan the QR code', '联系我们 · 扫描二维码'),
-    add(el('div', null, 'contact-body'), qr,
-      el('p', t('Questions about Free, Pro or Enterprise? Scan to contact us.', 'Free、Pro 或企业版咨询，请扫码联系我们。'))))
-  contactBox.classList.add('contact-box')
-  licBox.append(contactBox)
-  return [subHead, cards, add(el('div', null, 'sub-bottom'), licBox, detailsIsland)]
+  // Optional Smart Handoff Drawer (only shown when user clicks 跨智能体交接)
+  let handoffPanel = null
+  if (handoffOpen) {
+    const targetSwitch = add(el('div', null, 'segments small'),
+      ...[
+        ['codex', 'Codex'],
+        ['claude-code', 'Claude Code'],
+        ['deepseek-harness', 'DeepSeek Harness'],
+      ].map(([id, lbl]) => {
+        const b = action(lbl, 'handoff-target-' + id, () => void generateHandoff(id), '')
+        b.setAttribute('aria-pressed', String(handoffTarget === id))
+        return b
+      }))
+    const briefArea = el('textarea', null, 'handoff-brief-box')
+    briefArea.readOnly = true
+    briefArea.rows = 8
+    briefArea.dataset.key = 'handoff-markdown'
+    briefArea.value = handoffData?.markdown ?? t('Generating…', '正在生成…')
+    const c = handoffData?.counts ?? {}
+    handoffPanel = add(el('section', null, 'panel'),
+      add(el('div', null, 'section-head'),
+        el('h2', t('Cross-Agent Smart Handoff', '跨智能体交接中心')),
+        add(el('div', null, 'inline'),
+          targetSwitch,
+          action(t('Close', '收起'), 'handoff-close', () => { handoffOpen = false; render(true) }, 'text-button'))),
+      el('p',
+        t('Inheritable: ', '可直接继承：') + fmt(c.inherited) +
+        t(' · Partial: ', ' · 待核验：') + fmt(c.partial) +
+        t(' · Recompute: ', ' · 需重算：') + fmt(c.recompute) +
+        t(' · Est. avoided: ', ' · 预计免重算：') + fmt(c.estimatedAvoidedTokens) + ' Tokens'),
+      briefArea,
+      add(el('div', null, 'inline'),
+        action(t('Copy for Agent', '一键复制给目标智能体'), 'handoff-copy', async () => {
+          try { await navigator.clipboard.writeText(briefArea.value); reuseNotice = t('Copied handoff brief.', '已复制交接简报，可直接粘贴到目标智能体。'); reuseNoticeErr = false; render(true) } catch {}
+        }, 'btn-primary'),
+        action(t('Download .md', '下载 .md'), 'handoff-download', () => {
+          downloadFile(`fuel-handoff-${handoffTarget}.md`, briefArea.value, 'text/markdown;charset=utf-8')
+        }, 'btn-secondary')))
+  }
+
+  // 2. 4 Honest Real-Time Numbers (Zero fake demo inflation, minimal words)
+  const kpis = grid(
+    metric(t('Estimated input reduction', '估算少读'), fmt(live.savedTokens) + ' Token',
+      live.savedBytes > 0 ? t('Reduced ', '缩减 ') + (live.savedBytes / 1024).toFixed(1) + ' KB' : t('Accumulates in real chats', '真实对话命中后自动累计')),
+    metric(t('Reuse Hits', '跨会话复用'), fmt(live.hits) + t('', ' 次'),
+      t('Unchanged files compacted', '未改动大文件直接精简')),
+    metric(t('Safe Full-Text Fallbacks', '安全给全文'), fmt(live.fallbacks) + t('', ' 次'),
+      t('Full-text fallbacks recorded for edits or rereads', '编辑或补读时已记录的全文回退')),
+    metric(t('Memorized Files', '已记忆文件'), fmt(m.activeArtifacts) + t('', ' 个'),
+      t('Changes may require a fresh read', '文件变更后可能需要重新读取')))
+
+  // 3. Clean 4-Column Recent Live Activity Table
+  const actionLabel = act => ({
+    reused: [t('Compacted', '已精简'), 'dot-status'],
+    observed: [t('Eligible (Observe)', '可精简（仅观察）'), 'dot-status muted'],
+    fallback_edit: [t('Edit intent · Full text', '改代码 · 给全文'), 'dot-status muted'],
+    fallback_reread: [t('Reread · Full text', '追问 · 给全文'), 'dot-status muted'],
+    updated: [t('Edited · Re-indexed', '已变动 · 重新记忆'), 'dot-status warn'],
+    indexed: [t('Memorized', '已记忆骨架'), 'dot-status muted'],
+  }[act] ?? [act, 'dot-status muted'])
+
+  const formatDelta = e => {
+    if(e.rolledBack)return t('Estimate withdrawn','撤回估算')+' '+fmt(e.rolledBack)+' Token'
+    if (e.action === 'reused' || e.action === 'observed') {
+      const pctSaved = e.beforeBytes > 0 ? Math.round((1 - e.afterBytes / e.beforeBytes) * 100) : 0
+      return `${(e.beforeBytes / 1024).toFixed(1)} KB → ${(e.afterBytes / 1024).toFixed(1)} KB (-${pctSaved}%)`
+    }
+    if (e.action === 'fallback_edit' || e.action === 'fallback_reread') return t('Full text sent', '原样返回全文')
+    return `${(e.beforeBytes / 1024).toFixed(1)} KB`
+  }
+
+  const logHead = add(el('div', null, 'section-head'),
+    el('h2', t('Recent Activity', '最近处理记录')),
+    reuseNotice ? el('small', reuseNotice, reuseNoticeErr ? 'reuse-status error' : 'save-status') : el('span'))
+  const logPanel = el('section', null, 'panel')
+  logPanel.append(logHead, liveLog.length ? table(
+    [t('File', '文件'), t('Action', '处理结果'), t('Input Size', '输入变化'), t('Time', '时间')],
+    liveLog.slice(0, 25).map(e => {
+      const [lbl, cls] = actionLabel(e.action)
+      return [e.path, el('span', e.task?t('Reused finding','复用历史结论'):e.localOnly?t('Local excerpt','本地精简'):lbl, cls), formatDelta(e), time(e.at)]
+    })) : empty(t('No retained entries. Choose a mode above or pre-warm a local project.', '暂无留存记录。可在上方选择复用模式，或点击「预热本地项目」提前扫描。')))
+
+  // 4. Collapsed Memorized Files, Workspace bundle Exchange & Developer Verification
+  const bundleInput = el('input')
+  bundleInput.type = 'file'; bundleInput.accept = '.json,application/json'; bundleInput.hidden = true
+  bundleInput.addEventListener('change', async () => {
+    const f = bundleInput.files?.[0]
+    if (!f) return
+    try {
+      const bundle = JSON.parse(await f.text())
+      await runReuseOp({ op: 'import_bundle', bundle }, res =>
+        t('Imported ', '已导入 ') + fmt(res.result?.imported) + t(' file(s).', ' 个文件。'))
+    } catch { reuseNotice = t('Invalid file.', '文件格式有误。'); reuseNoticeErr = true; render(true) }
+  })
+
+  const advWrap = el('div', null, 'reuse-adv-wrap')
+  advWrap.append(add(el('div', null, 'inline'),
+    action(t('Export Workspace bundle', '导出工作区复用包'), 'reuse-export-bundle', async () => {
+      const ws = chosenWorkspace || workspaces[0] || 'live-harness'
+      const r = await fetchFuelJson('dsh-fuel/reuse', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ op: 'export_bundle', workspaceId: ws }) })
+      if (r.ok && r.body?.bundle) {
+        downloadFile(`fuel-reuse-${ws}.json`, JSON.stringify(r.body.bundle, null, 2), 'application/json;charset=utf-8')
+        reuseNotice = t('Exported ', '已导出 ') + fmt(r.body.bundle.artifacts.length) + t(' file(s).', ' 个文件。'); reuseNoticeErr = false; render(true)
+      } else {reuseNotice=t('Export failed: ','导出失败：')+(r.body?.error??r.status);reuseNoticeErr=true;render(true)}
+    }, 'btn-secondary'),
+    action(t('Import Workspace bundle', '导入工作区复用包'), 'reuse-import-bundle', () => bundleInput.click(), 'btn-secondary'),
+    bundleInput))
+
+  if (arts.length) {
+    const tasks=arts.filter(a=>['local_task','approved_task'].includes(a.payload?.source))
+    if(tasks.length){
+      const review=el('details')
+      review.append(el('summary',t('Review task memory','查看任务记忆')+' · '+tasks.length),
+        el('p',t('Excluded from automatic sharing. Review the summary and dependencies before transferring a single entry.','自动共享不包含这些记录。单条转移前，请核对摘要和依赖文件。')))
+      for(const a of tasks){
+        const item=el('details')
+        item.append(el('summary',a.scopePath+' · '+a.kind+' · '+time(a.createdAt)),
+          el('p',a.payload.summary),el('p',a.dependencies.map(d=>d.target).join(' · ')),
+          el('code',a.id),el('p',t('Expires','到期')+' '+new Date(a.expiresAt).toLocaleString()),
+          action(t('Remove finding','移除结论'),'del-task-'+a.id,()=>runReuseOp({op:'delete_artifact',id:a.id},t('Removed.','已移除。'))))
+        review.append(item)
+      }
+      advWrap.append(review)
+    }
+    advWrap.append(table(
+      [t('File', '已记忆文件'), t('Project', '所属项目'), t('Exports', '导出符号'), t('Action', '操作')],
+      arts.filter(a=>!tasks.includes(a)).slice(0, 60).map(a => {
+        const exps = Array.isArray(a.payload?.exports) ? a.payload.exports : Array.isArray(a.payload?.symbols) ? a.payload.symbols : []
+        return [
+          a.scopePath,
+          a.workspaceId,
+          exps.length ? exps.slice(0, 4).join(', ') + (exps.length > 4 ? '…' : '') : '—',
+          action(t('Remove', '移除'), 'del-art-' + a.id, () => runReuseOp({ op: 'delete_artifact', id: a.id }, t('Removed.', '已移除。'))),
+        ]
+      })))
+  }
+
+  const wsInput = el('input'); wsInput.value = scanDraft.workspaceId; wsInput.addEventListener('input', () => { scanDraft.workspaceId = wsInput.value })
+  const agInput = el('input'); agInput.value = scanDraft.agentId; agInput.addEventListener('input', () => { scanDraft.agentId = agInput.value })
+  const dpInput = el('input'); dpInput.value = scanDraft.department; dpInput.addEventListener('input', () => { scanDraft.department = dpInput.value })
+  const clSelect = el('select')
+  options(clSelect, [['public', 'public'], ['team', 'team'], ['restricted', 'restricted']], scanDraft.clearance)
+  clSelect.addEventListener('change', () => { scanDraft.clearance = clSelect.value })
+  const modArea = el('textarea'); modArea.value = scanDraft.modulesJson; modArea.addEventListener('input', () => { scanDraft.modulesJson = modArea.value })
+
+  advWrap.append(add(el('div', null, 'reuse-editor'),
+    el('strong', t('Developer Verification (Custom Modules)', '开发者验证（自定义模块校验）')),
+    el('p',t('Use local sample modules and labels to check reuse; this is not a team administration panel.','可用本地样本和范围标签检查复用，不用于管理企业成员或配额。')),
+    add(el('div', null, 'reuse-editor-controls'),
+      field(t('Workspace', '工作区'), wsInput),
+      field(t('Agent', '智能体'), agInput),
+      field(t('Local scope label', '本地范围标签'), dpInput),
+      field(t('Fixture access scope', '验证样本的访问范围'), clSelect)),
+    field(t('Modules JSON', '模块 JSON'), modArea),
+    add(el('div', null, 'inline'),
+      action(t('Verify', '运行校验'), 'reuse-scan-run', () => {
+        try {
+          const modules = JSON.parse(modArea.value)
+          void runReuseOp({
+            op: 'scan_incremental', workspaceId: wsInput.value.trim(), agentId: agInput.value.trim(),
+            department: dpInput.value.trim(), clearance: clSelect.value, modules,
+          }, res => t('Computed: ', '本次重算：') + fmt(res.computed?.length) + t(' · Reused: ', ' · 直接复用：') + fmt(res.reused?.length))
+        } catch { reuseNotice = t('Invalid JSON.', 'JSON 格式有误。'); reuseNoticeErr = true; render(true) }
+      }, 'btn-primary'),
+      action(t('Switch Agent-02', '切换 Agent-02'), 'reuse-switch-agent', () => {
+        scanDraft.agentId = scanDraft.agentId === 'agent-dev-01' ? 'agent-qa-02' : 'agent-dev-01'
+        render(true)
+      }, 'btn-secondary'))))
+
+  const advIsland = island('reuse-advanced',
+    t('Memorized files (', '已记忆文件与本地交换（') + fmt(arts.length) + '）',
+    advWrap)
+
+  const guide=el('div',null,'reuse-guide')
+  for(const [en,zh,enInfo,zhInfo] of [
+    ['Capture','成果提取','Collect file signatures and optional task summaries during work.','工作时记录文件结构。开启任务记忆后，从回答和工具结果提取结论。'],
+    ['Dependencies','依赖追踪','Trace local imports and project configuration.','沿本地引用和项目配置，找出改动可能影响的文件。'],
+    ['Verification','有效性验证','Check access, expiry and file hashes.','核对权限、有效期与文件指纹。缺少证据时不引用旧结论。'],
+    ['Incremental reuse','增量计算','Keep unaffected results and learn when full reads are better.','保留未受影响的成果。连续两次补读后，同版本文件七天内直接给全文。'],
+    ['Handoff','跨工具继承','Check dependencies before sharing through briefs and local MCP.','通过交接简报或本机 MCP 接续工作。自动任务摘要不随普通共享包导出。']
+  ])guide.append(add(el('div'),el('strong',t(en,zh)),el('p',t(enInfo,zhInfo))))
+  const impact=el('div')
+  const indexes=(reuseState.localIndexes??[]).filter(i=>!chosenWorkspace||i.workspace===chosenWorkspace)
+  if(!indexes.length)impact.append(el('p',t('Enable task memory and indexing in settings, then start a workspace task.','在设置中开启任务记忆和本地索引，再在项目里开始任务。无需专门发送预热请求。')))
+  for(const i of indexes){
+    impact.append(el('h3',i.workspace+' · '+i.count+t(' files',' 个文件')+(i.partial?t(' (partial)','（部分索引）'):'')),
+      el('p',t('Changed','变动')+' '+i.changed.length+' · '+t('Affected','受影响')+' '+i.affected.length))
+    for(const path of i.affected)impact.append(el('p',(i.changed.includes(path)?t('Changed ','变动 '):t('Review ','待复核 '))+path))
+    const links=i.edges.filter(([,deps])=>deps.length).map(([p,deps])=>[p,deps.join(' · ')])
+    if(links.length)impact.append(table([t('File','文件'),t('Depends on','依赖于')],links))
+  }
+  impact.append(el('p',t('Versions temporarily served in full','本机暂时直接给全文的版本')+' · '+fmt(reuseState.directCount)),
+    action(t('Reset learning','清除学习记录'),'forget-learning',()=>runReuseOp({op:'forget_learning'},t('Cleared','已清除'))))
+  return [topBar, ...(handoffPanel ? [handoffPanel] : []), kpis,
+    island('reuse-guide',t('How the five REUSE engines work','REUSE 引擎 · 五项工作原理'),guide),
+    island('reuse-impact',t('Local index and impact','本地索引与变更影响'),impact),logPanel,advIsland]
 }
 
-const views = [overview, profiler, cacheView, settingsView, proView]
+
+function openCostTarget(target){
+  const pages={reuse:TAB_REUSE,cache:TAB_CACHE,models:TAB_MODELS}
+  const detail=target==='rates'||target==='controls'
+  if(detail)islandState.set(target,true)
+  goTo(pages[target]??TAB_SETTINGS)
+  if(detail&&tab===TAB_SETTINGS)requestAnimationFrame(()=>{
+    const item=$('[data-island="'+target+'"]')
+    if(item){item.open=true;item.scrollIntoView({block:'start'})}
+  })
+}
+const views = [overview, profiler, cacheView, reuseView, null, settingsView, servicesView,
+  ()=>[modelPanel(t,el,add,panel,fetchFuelJson,openCostTarget,downloadFile)],
+  ()=>[modelPanel(t,el,add,panel,fetchFuelJson,openCostTarget,downloadFile)]]
 // Keep the last good view visible during a short outage. Never show a
 // cached answer if the user has just changed the period, model or turn.
 let lastReceived = null
@@ -2261,23 +2404,72 @@ function setConnection(next) {
   if (status.textContent !== label) status.textContent = label
   status.classList.toggle('unavailable', next === 'offline')
 }
+function leaveModels(){ $('#content .fuel-models')?.dispatchEvent(new Event('leave-models')) }
+window.addEventListener('pagehide',leaveModels)
 function goTo(index) {
+  if (index === TAB_SPEND) index = TAB_MODELS
   if (tab === index || busy) return
   if (dirty && !confirm(t('Discard unsaved settings?', '放弃尚未保存的设置？'))) return
   tab = index
   dirty = false
+  if(tab===TAB_REUSE) void loadReuse()
   chrome()
   render(true)
   window.scrollTo(0,0)
   const focusTarget = tab === TAB_SETTINGS ? $('#settings-btn')
-    : tab === TAB_PRO ? $('#pro-btn')
+    : tab === TAB_SERVICES ? $('#services-btn')
     : $('#tabs [aria-current]')
   focusTarget?.focus({preventScroll:true})
+}
+// The Glass radio implementation is retained unmodified. Keep the application
+// selection callback reachable from a focused control even when upstream's
+// internal press / pointer handlers do not dispatch keyboard activation.
+const glassKeyboard = new WeakMap()
+function accessibleGlassTabs(host, entries, selected, onSelect, label, dataKey, size) {
+  if(!glassKeyboard.has(host)){
+    host.addEventListener('keydown',event=>{
+      const cfg=glassKeyboard.get(host)
+      if(!cfg || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return
+      const active=event.target.closest?.('button[data-'+cfg.dataKey+']')
+      const buttons=[...host.querySelectorAll('button[data-'+cfg.dataKey+']')].filter(button=>!button.disabled&&button.getAttribute('aria-disabled')!=='true')
+      let index=buttons.indexOf(active)
+      if(index<0) return
+      const activation=event.key==='Enter'||event.key===' '||event.key==='Spacebar'
+      if(!activation){
+        if(event.key==='ArrowRight'||event.key==='ArrowDown') index=(index+1)%buttons.length
+        else if(event.key==='ArrowLeft'||event.key==='ArrowUp') index=(index+buttons.length-1)%buttons.length
+        else if(event.key==='Home') index=0
+        else if(event.key==='End') index=buttons.length-1
+        else return
+      }
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      if(activation&&event.repeat) return
+      const value=buttons[index].dataset[cfg.dataKey]
+      cfg.onSelect(value)
+      // Rendering the controlled selection can replace the activated button.
+      // Keep focus on that logical item, not a detached pre-render node.
+      const next=[...host.querySelectorAll('button[data-'+cfg.dataKey+']')].find(button=>button.dataset[cfg.dataKey]===value)
+      if(next?.isConnected) next.focus({preventScroll:true})
+    },true)
+    host.addEventListener('keyup',event=>{
+      const cfg=glassKeyboard.get(host)
+      if((event.key==='Enter'||event.key===' '||event.key==='Spacebar')&&event.target.closest?.('button[data-'+cfg.dataKey+']')){
+        event.preventDefault()
+        event.stopImmediatePropagation()
+      }
+    },true)
+  }
+  glassKeyboard.set(host,{onSelect,dataKey})
+  mountGlassTabs(host,entries,selected,onSelect,label,dataKey,size)
+  const buttons=[...host.querySelectorAll('button[data-'+dataKey+']')].filter(button=>!button.disabled&&button.getAttribute('aria-disabled')!=='true')
+  const current=buttons.find(button=>button.dataset[dataKey]===selected)??buttons[0]
+  if(current&&buttons.every(button=>button.tabIndex<0))current.tabIndex=0
 }
 function periodControls() {
   $('#filters').hidden = tab !== TAB_OVERVIEW
   const entries = [['day',t('Today','今日')],['month',t('This month','本月')],['all',t('All retained','全部')]]
-  mountGlassTabs($('#periods'),entries,period,value=>{
+  accessibleGlassTabs($('#periods'),entries,period,value=>{
     if (period === value) return
     pageIndex = 0
     bucketFilter = ''; issuesOnly = false
@@ -2290,20 +2482,14 @@ function periodControls() {
 function chrome() {
   document.documentElement.lang = zh ? 'zh-CN' : 'en'
   const narrow = matchMedia('(max-width:550px)').matches
-  const upgraded = Boolean(licenseState?.upgraded || licenseState?.pendingTicket?.tier)
-  const proLabel = upgraded
-    ? (narrow ? t('Restart', '重启') : t('Pro Installed', 'Pro 已安装'))
-    : (narrow ? t('Pro', '升级') : t('Upgrade', '升级方案'))
-  const planHost=$('#pro-control')
-  const planButton=planHost.querySelector('#pro-btn')??el('button')
-  planButton.id='pro-btn'
-  planButton.type='button'
-  planButton.textContent=proLabel
-  planButton.setAttribute('aria-label',upgraded?t('Pro installed, restart required','Pro 已安装，请重启生效'):t('Upgrade plan','升级套餐'))
-  if(tab===TAB_PRO)planButton.setAttribute('aria-current','page')
-  else planButton.removeAttribute('aria-current')
-  planButton.onclick=()=>goTo(TAB_PRO)
-  if(!planButton.parentNode)planHost.append(planButton)
+  const serviceHost=$('#services-control')
+  const serviceButton=serviceHost.querySelector('button')??el('button')
+  serviceButton.id='services-btn';serviceButton.type='button'
+  serviceButton.textContent=narrow?t('Services','服务'):t('Services & community','服务与社区')
+  serviceButton.setAttribute('aria-label',t('Services & community','服务与社区'))
+  if(tab===TAB_SERVICES) serviceButton.setAttribute('aria-current','page');else serviceButton.removeAttribute('aria-current')
+  serviceButton.onclick=()=>goTo(TAB_SERVICES)
+  if(!serviceButton.parentNode)serviceHost.append(serviceButton)
   mountGlassButton($('#settings-control'), t('Settings', '设置'), {
     id: 'settings-btn',
     size: 'sm',
@@ -2320,12 +2506,17 @@ function chrome() {
     [String(TAB_SESSIONS), zh && matchMedia('(max-width:700px)').matches ? '会话' : t('Sessions', '会话分析'), t('Sessions', '会话分析')],
     [String(TAB_CACHE), zh && matchMedia('(max-width:700px)').matches ? '缓存' : t('Cache', '缓存分析'), t('Cache', '缓存分析')],
   ]
-  const navActive = tab <= TAB_CACHE ? String(tab) : ''
-  mountGlassTabs($('#tabs'), baseTabs, navActive, value => goTo(Number(value)), t('Fuel pages', 'Fuel 页面'), 'index')
+  baseTabs.push([String(TAB_MODELS),matchMedia('(max-width:700px)').matches?'API':t('API Routing','API 路由'),t('API Routing','API 路由')])
+  const navActive=(tab===TAB_REUSE||tab===TAB_SPEND)?String(TAB_MODELS):baseTabs.some(([id])=>id===String(tab))?String(tab):''
+  accessibleGlassTabs($('#tabs'), baseTabs, navActive, value => goTo(Number(value)), t('Fuel pages', 'Fuel 页面'), 'index')
   periodControls()
   const pageHead = $('.page-head')
-  if (pageHead) pageHead.hidden = tab === TAB_PRO
+  if(pageHead) pageHead.hidden=false
   $('#title').textContent = t(...names[tab])
+  const pageGuides = [["Find your largest costs by period. Costs use configured rates; your provider bill is authoritative.","按周期查看主要消耗。费用根据配置的费率估算，实际扣费以服务商账单为准。"],["Select a session and turn to locate input growth, long outputs and expensive calls.","选择会话和回合，定位输入增长、长输出和高消耗调用。"],["Compare cache reads with new input. A cache hit can still incur charges.","对比缓存读取和新增输入。缓存命中仍可能产生费用，命中率不等于省费比例。"],["Reuse checked local findings. Confirm file freshness and count any follow-up reads when comparing savings.","复用已核对的本地结论。比较收益时也要计入后续重读，文件变化后应重新核对。"],["",""],["Set model rates first, then budget alerts. Alerts and forecasts do not guarantee a spending cap.","先核对模型费率，再设置预算提醒。提醒和预测不保证支出封顶。"],["Find the official website and current availability.","访问官网，了解当前开放情况。"],["Use your own API credentials, verify connectivity, then choose a route. Compare input, cache and output prices.","使用自己的 API 凭据，先验证连接再选择路由。对比价格时同时查看输入、缓存和输出单价。"],["Start with observation, then compare balanced mode on similar development tasks. Inspect trimming records and task quality.","先观察，再用相近开发任务对比均衡模式。结合精简记录、任务质量与费用判断效果。"]]
+  $('#page-guide').textContent = t(...pageGuides[tab])
+  $('#fuel-website').textContent = t('AnyAll website ↗','AnyAll 官网 ↗')
+  $('#fuel-service-status').textContent=t('QQ community 1139782541 · Free and open source · Paid services are not open.','QQ群 1139782541 · 免费开源 · 收费服务暂未开放。')
   scope.hidden = tab !== TAB_SESSIONS && tab !== TAB_CACHE
   setConnection(connection)
   requestAnimationFrame(()=>{
@@ -2355,6 +2546,8 @@ function render(force = false) {
   if (document.activeElement !== $('#turn')) {
     options($('#turn'), [['', t('Latest', '最新')+(state.turn && !chosenTurn ? ' #'+state.turn : '')], ...state.turns.map(value => [String(value), value === 0 ? t('Auxiliary','辅助调用') : '#' + value])], chosenTurn)
   }
+  if(tab===TAB_MODELS&&!force&&$('#content .fuel-models'))return
+  if(tab===TAB_SPEND&&!force&&$('#content .spend'))return
   if (tab === TAB_SETTINGS && !force && $('#content').querySelector('form')) {
     $('#content form').dispatchEvent(new Event('usage-refresh'))
     return
@@ -2367,13 +2560,18 @@ function render(force = false) {
   scope.hidden = (tab !== TAB_SESSIONS && tab !== TAB_CACHE) || fresh
   const pending = (tab === TAB_SESSIONS || tab === TAB_CACHE) && ((chosenSession && state.session !== chosenSession) ||
     (chosenTurn && String(state.turn) !== chosenTurn))
+  leaveModels()
   content.replaceChildren(...(pending ? [empty(t('Loading session…', '正在加载会话…'))] : fresh && tab <= TAB_CACHE ? firstRun(state) : views[tab](state)))
   const tips=[
     ['Select a period and inspect unpriced calls before reading cost.','选时间范围，先检查未定价调用，再看费用估算。'],
     ['Select a session and turn, then inspect large calls in the flame graph.','选会话和回合，点火焰图中的长条查大额调用。'],
     ['Inspect repeated reads and compare cache usage per turn.','逐回合检查重复读取与缓存用量。缓存命中仍可能收费。'],
-    ['Set rates first, then configure budgets and save.','先设费率，再配置预算与优化模式并保存。'],
-    ['Compare included tools and extra charges before activating.','激活前请核对包含的工具和需另付的模型费用。']]
+    ['Check hit and fallback reasons after continuing work in a new session.','同一工作区新开会话继续开发，再查命中和回退原因。净节省需另做开关对照。'],
+    [],
+    ['Set rates first, then configure budgets and routing and save.','先设费率，再展开管控项设置预算和路由，保存后查看管控记录。'],
+    ['Visit the official website for product information.','访问 AnyAll 官网获取产品信息。'],
+    ['The local engine works with no relay. Configure a provider only for API routing.','本地引擎无需外接 API；想切换模型路由时再配置服务商。'],
+    ['Compare complete tasks, including any rereads and retries.','按完整任务比较，同时计入补读和重试。']]
   content.prepend(el('p',t(...tips[tab]),'method'))
   if (key) content.querySelector('[data-key="'+CSS.escape(key)+'"]')?.focus({preventScroll:true})
   else if (opened) content.querySelector('[data-island="'+opened+'"] > summary')?.focus({preventScroll:true})
@@ -2451,7 +2649,6 @@ $('#route').addEventListener('change',e=>{
 })
 adoptTheme()
 chrome()
-void loadLicense(true)
 void refresh()
 document.addEventListener('visibilitychange', () => {
   clearTimeout(refreshTimer)
@@ -2469,5 +2666,5 @@ matchMedia('(max-width:500px)').addEventListener('change',chrome)
 let resizeFrame
 window.addEventListener('resize', () => {
   cancelAnimationFrame(resizeFrame)
-  resizeFrame=requestAnimationFrame(()=>{if(tab<=TAB_CACHE && $('#content .chart canvas'))render()})
+  resizeFrame=requestAnimationFrame(()=>{if(tab<TAB_REUSE && $('#content .chart canvas'))render()})
 })

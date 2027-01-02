@@ -24,6 +24,7 @@ export interface Usage {
 }
 
 export interface Rate {
+  reference?: { source: string; verifiedAt: string; applicability: string }
   uncached: number
   output: number
   read: number

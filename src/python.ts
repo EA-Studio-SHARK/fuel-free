@@ -10,6 +10,8 @@ export function findWindowsPython(execPath = process.execPath, env = process.env
     join(dirname(execPath), 'resources', 'runtime', 'primary-runtime', 'dependencies', 'python', 'python.exe'),
     join(dirname(dirname(dirname(execPath))), 'python', 'python.exe'),
   ]
+  // The CLI may use system Node even when the official desktop host supplies Python.
+  if(env.LOCALAPPDATA)bundledCandidates.push(join(env.LOCALAPPDATA,'Programs','DeepSeek Harness','resources','runtime','primary-runtime','dependencies','python','python.exe'))
   for (const bundled of bundledCandidates) {
     if (existsSync(bundled)) return bundled
   }

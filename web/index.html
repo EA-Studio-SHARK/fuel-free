@@ -7,6 +7,7 @@
   <title>FUEL</title>
   <link rel="stylesheet" href="dsh-fuel/styles.css">
   <link rel="stylesheet" href="dsh-fuel/glass.css">
+  <link rel="stylesheet" href="dsh-fuel/spend.css">
   <script type="module" src="dsh-fuel/panel.js"></script>
 </head>
 <body>
@@ -20,7 +21,7 @@
       <nav id="tabs" aria-label="FUEL"></nav>
       <div class="controls">
         <span id="status" role="status"></span>
-        <div id="pro-control"></div>
+        <div id="services-control"></div>
         <div id="settings-control"></div>
         <div id="locale-control"></div>
       </div>
@@ -33,7 +34,12 @@
       <div class="scope" id="scope" hidden><label for="session" id="session-label"></label><select id="session"></select>
         <label for="turn" id="turn-label"></label><select id="turn"></select></div>
     </div>
+    <p id="page-guide" class="page-guide"></p>
     <section id="content" aria-labelledby="title" aria-live="off"></section>
+    <footer class="fuel-community" aria-label="AnyAll">
+      <a id="fuel-website" href="https://anyall.cc/" target="_blank" rel="noopener noreferrer">AnyAll website ↗</a>
+      <span id="fuel-service-status">QQ community 1139782541 · Free and open source · Paid services are not open.</span>
+    </footer>
   </main>
 </body>
 </html>

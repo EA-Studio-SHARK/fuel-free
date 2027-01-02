@@ -1,133 +1,104 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg" />
-  <img src="assets/banner-light.svg" alt="FUEL — Local-First AI Token Telemetry &amp; Optimization" width="100%" />
-</picture>
+# FUEL
 
-<br />
+### Free, open-source usage and cost management for DeepSeek Harness
 
-### Spend less on logs. Save your budget for code.
+See token usage, cache activity and estimated costs. Locate expensive turns and optionally trim verbose tool output.
 
-**FUEL is a cost tracker for DeepSeek Harness.** Free shows which turn cost the most. Pro trims verbose tool output before it enters the model’s context.
+**Free personal features · MIT licensed · No purchase or activation**
 
-In one paired MkDocs development run, the agent used **835,774 fewer tokens (20.30%)** with Pro compression enabled. At the off-peak rates used for the benchmark, **estimated cost fell 5.30%**. Both runs passed all seven independent checks. [See the breakdown](#benchmark)
-
-[简体中文](README.zh.md) · [English](README.md) · [Download Free](https://github.com/EA-Studio-SHARK/fuel-free/releases/latest) · [Install](#install) · [Compare editions](#editions)
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-111827?style=flat-square)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/EA-Studio-SHARK/fuel-free?style=flat-square&color=2563eb)](https://github.com/EA-Studio-SHARK/fuel-free/releases)
-[![Node.js](https://img.shields.io/badge/Node.js-%E2%89%A524.9-059669?style=flat-square)](https://nodejs.org/)
-[![Privacy](https://img.shields.io/badge/Privacy-100%25%20Local%20SQLite-0f766e?style=flat-square)](#privacy)
-[![DeepSeek Harness](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2%20%7C%200.3.0-4f46e5?style=flat-square)](#install)
+[简体中文](README.zh.md) · [User guide (Chinese)](docs/user-guide.zh.md) · [Privacy and service status (Chinese)](docs/privacy-and-services.zh.md) · [Third-party notices](docs/third-party-notices.md)
 
 </div>
 
----
+> Release 1.1.1-rc.5 is prepared locally and has not been published. The download link below becomes available after publication.
 
-## How did a three-line fix use so many tokens?
+## What you can do
 
-You ask your agent to fix a failing test. The terminal prints hundreds of passing tests before the one error that matters. If that output stays in the conversation, later requests can carry it along again. Even cached input can cost money.
-
-**Start with Free.** Find a spike on the session timeline, then open the flame graph. See whether the cost came from fresh input, cache reads, or a long answer.
-
-**Decide whether Pro fits your work.** If your agent spends much of the day running tests, reading logs, or rebuilding projects, Pro can shorten those results before the model sees them. If you mostly ask short questions, try Free first.
-
-## 🔍 What can you learn with FUEL Free?
-
-| Question | Where to look |
+| Question | How FUEL helps |
 | --- | --- |
-| What have I spent this month? | Set the period and currency in Overview. Review CNY or USD estimates and calls with missing prices. |
-| Which step cost the most? | Pick a session and turn. The flame graph breaks each call into uncached input, cache reads and writes, and output. |
-| Why did my cache hit rate fall? | Check the affected turn for changes to the model route, tool order, or conversation history. |
-| Am I about to exceed my budget? | Set alerts by turn, session, day, or month and check the forecast. |
-| Does the agent need a whole file to find one function? | Balanced mode can extract focused JS, TS, and Python snippets for eligible queries and reuse repeated reads in the same turn. |
+| Which step used the most tokens? | Inspect sessions, turns and calls using charts and detailed usage records. |
+| Why do token counts and costs differ? | Separate uncached input, cache reads, cache writes and output, then check model rates. |
+| How can I manage development usage? | Configure budget alerts and optional tool-output trimming, duplicate-read and loop controls. |
+| Can I use official models only? | Yes. Local trimming does not require an external API. |
+| Can I use my own endpoint? | Optionally configure providers and model routes. Review selection in the offline simulator. |
+| Can I continue previous work? | The personal REUSE Engine helps organize and reuse evidence. Revalidate changed files or inputs. |
 
-<a id="benchmark"></a>
+Personal features are free. Joining a community, buying a service, recharging or holding an enterprise license is not required. Enterprise governance source and historical materials remain separate.
 
-## 📊 One development task, two runs
+## Windows installation
 
-We gave DeepSeek Harness the same feature request in a **390-file MkDocs 1.6.1 project**, once with compression on and once with it off. Each run started in a fresh session with the same file hashes, prompt, and `deepseek-flash / low` configuration. Automatic retries were disabled. There was no separate warm-up. We tested **FUEL Pro 0.7.0-pro.24**.
+After publication, download **FUEL-Free-1.1.1-rc.5-Windows.zip** from the [v1.1.1-rc.5 release page](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.1-rc.5). Extract it, save your work, exit Harness, then run “双击安装或升级-FUEL.bat”. The installer verifies the supplied manifest and backs up the specified FUEL data and plugin configuration.
 
-| Metric | Off | On | Change with Pro |
-| --- | ---: | ---: | ---: |
-| **Total tokens** | 4,116,604 | 3,280,830 | **835,774 fewer (20.30%)** |
-| Cache reads | 4,000,384 | 3,170,560 | 829,824 fewer |
-| Uncached input | 83,528 | 75,260 | 8,268 fewer |
-| Output | 32,692 | 35,010 | 2,318 more |
-| Model calls | 42 | 39 | 3 fewer |
-| **Estimated cost** | CNY 0.2943 | CNY 0.2787 | **CNY 0.0156 less (5.30%)** |
-| Independent checks / strict site build | 7/7 passed / passed | 7/7 passed / passed | Both passed |
+You can also install the matching TGZ manually:
 
-**Why did a 20% drop in tokens translate to about 5% in cost?** Most of the difference came from inexpensive cache reads. Output increased by 2,318 tokens. In the enabled run, FUEL trimmed three test logs and two shell results, removing about 140.3 KB. We observed no full rereads.
+~~~powershell
+Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.1-rc.5.tgz
+dsh plugin --profile desktop add .\dsh-fuel-1.1.1-rc.5.tgz
+~~~
 
-> This was one paired run. The agent took different paths, so we cannot attribute the entire difference to FUEL. We used the [published DeepSeek Flash off-peak rates](https://api-docs.deepseek.com/quick_start/pricing/) at the time of testing, in CNY per million tokens. The rates were 1 for uncached input, 0.02 for cache reads, and 4 for output. Both runs had zero cache writes. Your provider’s invoice determines your actual cost.
+Restart Harness and open **FUEL** from its sidebar. Check model rates in Settings before interpreting costs. Match SHA-256 against both the release page and the supplied SHA256SUMS.txt.
 
-<a id="install"></a>
+### Update, uninstall and recovery
 
-## ⚡ See what your next coding task costs
+Keep the previous package and a data backup. The installer does not back up every host session, other plugins or your whole computer. Exit Harness before running the supplied uninstaller, or use:
 
-Harness versions listed in [package.json] include `0.2.2-rc.5`, `0.3.0-rc.1` and `0.3.0-rc.4`.
+~~~powershell
+dsh plugin --profile desktop remove dsh-fuel
+~~~
 
-1. Download `dsh-fuel-free-1.0.1.tgz` from [GitHub Releases](https://github.com/EA-Studio-SHARK/fuel-free/releases/latest). If you download a newer version, substitute its filename below.
-2. Close DeepSeek Harness. Open PowerShell in the download folder and run the following command.
+Removing the plugin does not erase history or backups. Roll back using the earlier **Free** package and its corresponding backup, as described in the [guide](docs/user-guide.zh.md). Do not overwrite personal configuration with archived professional or enterprise data.
 
-```powershell
-dsh plugin --profile desktop add ./dsh-fuel-free-1.0.1.tgz
-```
+## Measurement limits
 
-3. Restart DeepSeek Harness and open **FUEL** in the sidebar. Check your rates in Settings, complete a normal coding task, and review the session breakdown.
+- Costs are estimates based on visible usage and configured rates. Provider bills are authoritative. Missing usage or prices remain unknown.
+- Trimming results depend on the task, logs and model. Follow-up reads may add usage. No fixed saving or spending cap is guaranteed.
+- The later rc.1 real development pair on 2027-01-01 passed feature acceptance and strict builds. Two trims occurred without corresponding full rereads, but total tokens increased 16.23%, so overall savings were not established. The earlier interrupted comparison is listed separately as historical evidence. See [validation details](docs/validation-status.md).
+- Model requests and online samples can incur provider charges. Confirm separately before running them. Offline tokenization or behavior comparisons do not authenticate model identity.
+- Visibility covers connected host events and configured routes. FUEL does not monitor all activity in every application.
 
-<details>
-<summary>Build from source (Node.js ≥ 24.9.0)</summary>
+## Local data and API access
 
-```bash
-git clone https://github.com/EA-Studio-SHARK/fuel-free.git
-cd fuel-free
+Usage and configuration are primarily stored in SQLite under the selected local profile. FUEL database API keys use current-user DPAPI protection on Windows; other platforms currently retain plaintext. External client configuration and backups may contain plaintext keys or local gateway tokens. Old database pages and backups may retain earlier plaintext. UI masking and redacted exports do not protect these copies. See [data lifecycle](docs/data-lifecycle.zh.md).
+
+When you configure an API, authentication and request content go to your selected endpoint. Check its source and data handling. Do not attach credentials, full databases, private projects or complete conversations to issue reports.
+
+## Compatibility and development
+
+Node.js ≥24.9.0 is required. Declared Harness versions are 0.2.2-rc.5, 0.3.0-rc.1 and 0.3.0-rc.4, as listed in [package.json](package.json). A declared range is not a claim of device testing on every version.
+
+~~~sh
 npm ci
 npm test
 npm pack
-```
+~~~
 
-The locally built archive uses the npm package name. Close Harness and run `dsh plugin --profile desktop add ./dsh-fuel-1.0.0.tgz`.
+The locally built package is named dsh-fuel-1.1.1-rc.5.tgz.
+
+## Community and services
+
+[AnyAll website](https://anyall.cc/) · [Issue tracker](https://github.com/EA-Studio-SHARK/fuel-free/issues)
+
+Join **AnyAll FUEL community**, QQ group **1139782541**. Formal support and paid services are not open. No service orders or payments are accepted. Personal features remain available without joining a group. Immediate replies are not promised.
+
+FUEL is an independent third-party plugin, not an official DeepSeek product. The main project uses the [MIT License](LICENSE); third-party notices and licenses are included.
+
+[First-use guide (Chinese)](docs/first-use.zh.md) · [Report an issue](https://github.com/EA-Studio-SHARK/fuel-free/issues) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+Actual isolated host UI with explicitly labelled synthetic data, not a real invoice.
+
+![FUEL overview — synthetic data](docs/screenshots/overview.png)
+
+[Pricing provenance and applicability (Chinese)](docs/pricing-evidence.zh.md)
+
+[Automatic API pricing / 自动API计价](docs/automatic-pricing.zh.md)
+
+<details>
+<summary>AnyAll FUEL · QQ 1139782541</summary>
+
+<img src="web/community-qq.jpg" width="280" alt="AnyAll FUEL QQ group 1139782541">
 
 </details>
 
-<a id="editions"></a>
-
-## 💎 When is Pro worth it?
-
-| Capability | Free · MIT | Pro · ¥199 / US$29 one-time |
-| --- | :---: | :---: |
-| Token tracking, cost estimates, flame graphs, cache diagnostics, and budget alerts | ✓ | ✓ |
-| Focused code excerpts and same-turn read reuse | ✓ | ✓ |
-| Shorter test logs, shell output, and search results, plus repeat limits | — | ✓ |
-| Manage your own API keys with 19 provider and local endpoint presets | — | ✓ |
-| Automatic model selection via `fuel/auto` with Economy, Balanced, and Quality modes and an offline simulator | — | ✓ |
-| Chinese setup guide and one-on-one onboarding | — | ✓ |
-
-**[Buy FUEL Pro (¥199 one-time)](https://wzyp.cn/item/ndxawq).** Automatic code delivery. One perpetual Pro license covers one device. Model usage is billed separately. Preview routing choices in the offline simulator before enabling automatic routing.
-
-Already have a code? Open **Upgrade** in FUEL, paste your code, and select **Verify & Auto-Upgrade to Pro**. Once the online device activation and package verification finish, restart Harness.
-
-**Enterprise is available by arrangement.** Review costs and quotas by department, project, and device. Share usage over a LAN or offline, flag or block sensitive outbound data, distribute signed policies, and review audit records.
-
-<a id="privacy"></a>
-
-## 🏗️ Architecture and data handling
-
-```mermaid
-flowchart LR
-    A[DeepSeek Harness Agent] --> B[FUEL Local Plugin<br/>Open-Source Core]
-    B --> C[(Local SQLite<br/>Zero Prompt Upload)]
-    B --> D[Native Sidebar UI<br/>Overview · Flame Graph · Cache · Forecast]
-    B -. Optional 1-Click Activation<br/>1-Code-1-Device .-> E[FUEL Pro Runtime<br/>RTK Denoiser · BYOK Router · Auto-Router]
-```
-
-- This repository contains the [MIT-licensed](LICENSE) Free edition. Pro and Enterprise are separate commercial extensions.
-- Usage data stays in local SQLite. FUEL Free does not send raw prompts, source code, or tool output to an analytics service.
-- Pro activation contacts the licensing service to redeem a code and bind a device. External model requests go to the provider you select.
-- FUEL is an independent third-party plugin with no affiliation with or endorsement from DeepSeek.
-
-[Open an issue](https://github.com/EA-Studio-SHARK/fuel-free/issues) or send a pull request. Please redact keys, private paths, and personal information from screenshots.
+[Data lifecycle / 数据留存与清理](docs/data-lifecycle.zh.md) · [Service boundaries / 使用边界](docs/service-boundaries.zh.md) · [Reporting / 隐私与安全反馈](docs/reporting-and-incidents.zh.md)

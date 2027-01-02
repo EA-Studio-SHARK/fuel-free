@@ -1,0 +1,3 @@
+# Preserve original third-party copyright/license bytes across platforms.
+docs/LiquidGlass-MIT.txt -text
+docs/model-fingerprint-MIT.txt -text

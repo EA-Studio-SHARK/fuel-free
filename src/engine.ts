@@ -1,6 +1,8 @@
+import { PublicPricing } from './public-pricing.js'
+import { readRisk } from './net-benefit.js'
 import type { UsageStatus } from './stream.js'
 import { readLedger } from './ledger.js'
-import { ReadTurn, readRisk } from './reads.js'
+import { ReadTurn } from './reads.js'
 import type { Execution, Outcome, Decision } from './reads.js'
 import { replay } from './replay.js'
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -41,7 +43,17 @@ type Settings = {
   budgets: Partial<Record<Scope, { tokens?: number; usd?: number }>>
   pricing: { version: string; routes: Record<string, Rate> }
 }
+// Ephemeral direct endpoint metadata. Only the keyed, scoped digest reaches storage.
+export type GatewayAttemptTrace = {
+  relayId:string; endpoint:string; protocol:'openai'|'anthropic';
+  response?: { status:number; requestId:string|null }
+}
+type UpstreamResponseEvidence = {
+  source:'direct_gateway_response'; protocol:GatewayAttemptTrace['protocol']; scopeDigest:string;
+  status:number|null; requestIdDigest:string|null
+}
 type Call = Route & {
+  upstreamResponse?: UpstreamResponseEvidence
   usageStatus?: UsageStatus
   usageSource?: 'adapter'
   usageFrames?: number
@@ -51,6 +63,7 @@ type Call = Route & {
   usage: Usage | null; usd: number | null; knownUsd?: number | null
   costStatus?: CostStatus; missingCostFields?: ('read' | 'write')[]; fieldStates?: ResolvedFieldStates | null
   priceVersion: string | null
+  priceReference?: Rate['reference']
   previousHit: number | null; previousPrompt: number | null; readDifferenceUsd: number | null
   cacheUsd: number | null; durationMs: number; start: number; reason: string
   contextWindow: number | null; step: number; purpose: string | null
@@ -141,7 +154,18 @@ export function validateSettings(value: unknown): Settings {
       }
       if (Object.keys(parsed).length) capabilities = parsed
     }
+    let reference: Rate['reference']
+    if (inputRate.reference !== undefined) {
+      const ref = object(inputRate.reference)
+      if (typeof ref.source !== 'string' || !URL.canParse(ref.source) || new URL(ref.source).protocol !== 'https:' ||
+        new URL(ref.source).username || new URL(ref.source).password || new URL(ref.source).search || new URL(ref.source).hash ||
+        ref.source.length > 240 || typeof ref.verifiedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ref.verifiedAt) ||
+        (!Number.isFinite(Date.parse(ref.verifiedAt)) || new Date(ref.verifiedAt).toISOString().slice(0,10) !== ref.verifiedAt) || typeof ref.applicability !== 'string' ||
+        !/^[a-zA-Z0-9_.-]{1,80}$/.test(ref.applicability)) throw Error('pricing reference')
+      reference = { source: ref.source, verifiedAt: ref.verifiedAt, applicability: ref.applicability }
+    }
     routes[key] = capabilities ? { uncached, output, read, write, capabilities } : { uncached, output, read, write }
+    if (reference) routes[key].reference = reference
   }
   return { mode: input.mode, retentionDays, budgets, pricing: { version: price.version, routes } }
 }
@@ -155,6 +179,7 @@ export class SettingsConflict extends Error {
 }
 
 export class FuelEngine {
+  private readonly publicPricing = new PublicPricing()
   private readonly key: Buffer
   private readonly sessions = new Map<string, SessionState>()
   private readonly forecasts = new Map<string, Map<number, number>>()
@@ -350,7 +375,7 @@ export class FuelEngine {
       toolCalls: rows.filter(row => row.kind === 'tool').length })
   }
 
-  begin(request: Parameters<typeof fingerprint>[1] & { sessionId?: string; purpose?: string; capabilities?: FieldCapabilities }) {
+  begin(request: Parameters<typeof fingerprint>[1] & { sessionId?: string; purpose?: string; capabilities?: FieldCapabilities; compareRoute?: string }, trace?:GatewayAttemptTrace) {
     this.liveRevision++
     const id = randomUUID()
     const session = request.sessionId ? this.sessionId(request.sessionId) : 'unattributed'
@@ -367,6 +392,10 @@ export class FuelEngine {
     const compaction = previous && this.store.all({ session, kind: 'compaction', since: previous.at, limit: 1 }).length > 0
     const readProof = !purpose ? state.reads?.request(request.messages, stable === true && !compaction) : undefined
     const settings = this.settings
+    const configuredRate = Object.hasOwn(settings.pricing.routes, route.provider + '/' + route.model)
+      ? settings.pricing.routes[route.provider + '/' + route.model] : undefined
+    const rate = configuredRate?.reference?.applicability === 'public-api-auto'
+      ? this.publicPricing.resolve(route.provider,route.model,start) : configuredRate
     const budget = settings.budgets.task?.tokens
     const analysis = prefix ? replay(request).summary : undefined
     if (!purpose) {
@@ -377,7 +406,6 @@ export class FuelEngine {
     return (usage: Usage | null, reason: string, usageStatus:UsageStatus=usage?'reported':'no-usage', usageFrames?:number) => {
       const finish = Date.now()
       const cfg = settings.pricing
-      const rate = Object.hasOwn(cfg.routes, route.provider + '/' + route.model) ? cfg.routes[route.provider + '/' + route.model] : undefined
       const prior = previous?.data.usage
       const cost = usage ? estimateCostDetail(usage, rate, request.capabilities) : null
       const fieldStates = cost?.fieldStates ?? (usage ? usageFieldStates(usage, rate, request.capabilities) : null)
@@ -396,14 +424,34 @@ export class FuelEngine {
       }
       const previousHit = prior?.read == null || !prior.prompt ? null : prior.read / prior.prompt
       const usd = cost?.usd ?? null
+      const compareRoute=request.compareRoute
+      const configuredComparison = compareRoute && Object.hasOwn(cfg.routes,compareRoute) ? cfg.routes[compareRoute] : undefined
+      const comparisonRate = configuredComparison?.reference?.applicability === 'public-api-auto'
+        ? undefined : configuredComparison
+      const compareUsd=usage && usd!==null && compareRoute && comparisonRate && reason!=='error' && reason!=='aborted'
+        ? estimateCostDetail(usage,comparisonRate).usd : null
       const knownUsd = cost?.knownUsd ?? null
       const costStatus: CostStatus = cost?.status ?? 'unpriced'
       const missingCostFields = cost?.missingFields ?? []
+      // Salt already used by local fingerprints, with independent domain labels.
+      // A copied digest is not an invoice number or proof of the actual model.
+      let upstreamResponse:UpstreamResponseEvidence|undefined
+      if (trace && this.key.length === 32) {
+        const scopeDigest=digest(this.key,['fuel-gateway-scope/v1',trace.relayId,trace.endpoint,trace.protocol,route.provider,route.model])
+        const requestId=trace.response?.requestId
+        upstreamResponse={source:'direct_gateway_response',protocol:trace.protocol,scopeDigest,
+          status:trace.response?.status??null,
+          requestIdDigest:typeof requestId==='string' && /^[A-Za-z0-9_.:-]{1,128}$/.test(requestId)
+            ? digest(this.key,['fuel-gateway-request-id/v1',scopeDigest,requestId]):null}
+      }
       this.store.put({ id, session, turn: purpose ? 0 : state.turn, at: finish, kind: 'call', data: {
-        ...route, usageStatus, usageSource:"adapter", usageFrames, usage, usd, knownUsd, costStatus, missingCostFields, fieldStates,
+        ...(upstreamResponse?{upstreamResponse}:{}),
+        ...route, ...(compareUsd===null?{}:{compareRoute,compareUsd}), usageStatus, usageSource:"adapter", usageFrames, usage, usd, knownUsd, costStatus, missingCostFields, fieldStates,
         readProof, replay: analysis,
         charges: cost?.charges ?? null,
         priceVersion: usage && rate ? cfg.version : null,
+        ...(rate?.reference ? { priceReference: { ...rate.reference } } : {}),
+        ...(configuredRate?.reference?.applicability === 'public-api-auto' && !rate ? { pricingStatus: 'auto_unavailable' } : {}),
         previousHit, previousPrompt: prior?.prompt ?? null,
         readDifferenceUsd: usage?.read != null && rate ? usage.read * (rate.uncached - rate.read) / 1e6 : null,
         cacheUsd: usage && rate && missingCostFields.length === 0 && (usage.read !== null || usage.write !== null)

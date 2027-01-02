@@ -1,16 +1,4 @@
-export type Risk = 'usage-gap'|'cache-evidence-missing'|'cache-drop'|'recent-reread'|'route-change'|'output-growth'
-export function readRisk(signal:{
-  missing:boolean; cacheMissing?:boolean; hitDrop:boolean; recovered:boolean; routeChanged:boolean;
-  output:number|null; previousOutput:number|null
-}): Risk | undefined {
-  if(signal.missing) return 'usage-gap'
-  if(signal.recovered) return 'recent-reread'
-  if(signal.routeChanged) return 'route-change'
-  if(signal.cacheMissing) return 'cache-evidence-missing'
-  if(signal.hitDrop) return 'cache-drop'
-  if(signal.output!=null && signal.previousOutput!=null &&
-      signal.output>=2*signal.previousOutput && signal.output-signal.previousOutput>=256)return 'output-growth'
-}
+import type {Risk} from './net-benefit.js'
 import { pythonClosure } from './python.js'
 import { symbolClosure } from './symbols.js'
 import { digest } from './cache.js'
