@@ -171,8 +171,8 @@ export function modelPanel(t,el,add,_panel,request,goOrSettings,download){
 
   async function runModelOp(payload,okMsg){
     if (['apply_client','restore_client'].includes(payload?.op) && !confirm(t(
-      'This changes local client configuration and creates or restores backups. Claude Code settings, Codex config.toml AND auth.json, or Gemini .env may store plaintext keys or gateway tokens. These copies are outside FUEL database DPAPI protection. Review the client path before continuing. Restore may replace both Codex files. Continue?',
-      '此操作将改写本机客户端配置并创建或恢复备份。Claude Code设置、Codex的config.toml和auth.json、Gemini的.env可能含明文密钥或网关令牌，不受FUEL数据库DPAPI保护。请先核对目标客户端路径；恢复Codex可能同时替换两份文件。是否继续？'
+      'This changes local client configuration and creates or restores backups. Claude Code settings, Codex config.toml AND auth.json, or Gemini .env may store plaintext keys or gateway tokens. These copies are outside FUEL database DPAPI / Keychain protection. Review the client path before continuing. Restore may replace both Codex files. Continue?',
+      '此操作将改写本机客户端配置并创建或恢复备份。Claude Code设置、Codex的config.toml和auth.json、Gemini的.env可能含明文密钥或网关令牌，不受FUEL数据库 DPAPI / 钥匙串保护。请先核对目标客户端路径；恢复Codex可能同时替换两份文件。是否继续？'
     ))) return {ok:false,cancelled:true}
     if(busy)return null
     if(payload?.op==='test_model'){if(!confirm(t('Send one test chat to this endpoint? Usage may be billed.','向所选端点发送一次测试对话，可能产生费用。继续吗？')))return null;payload={...payload,confirmCalls:1}}
@@ -316,7 +316,7 @@ export function modelPanel(t,el,add,_panel,request,goOrSettings,download){
     if(!hasApi){
       const why=add(el('section',null,'first-run api-welcome'),
         el('h2',t('Connect an API for Auto Model Routing','接入 API，使用自动分配模型')),
-        el('p',t('Local trimming works without an API. For routing, Windows keys are protected for the current OS user; older backups may still contain plaintext keys. Other operating systems currently store keys in local SQLite. Requests send credentials and payloads to your selected endpoint.','官方模型无需接入 API 也能本地节流。Windows自选路由密钥使用当前系统用户保护，旧备份可能含明文；其他系统仍保存在本地SQLite；调用时会把鉴权信息和请求内容发给你配置的端点。')),
+        el('p',t('Local trimming works without an API. For routing, Windows uses DPAPI and macOS uses Keychain to protect saved keys. Other systems and old backups may retain plaintext. Requests send credentials and payloads to your selected endpoint.','官方模型无需接入 API 也能本地节流。保存密钥时，Windows 使用 DPAPI，macOS 使用系统钥匙串保护。其他系统和旧备份可能含明文；调用时会把鉴权信息和请求内容发给你配置的端点。')),
         add(el('div',null,'attribution api-why-grid'),
           add(el('div',null,'api-why-col'),
             el('span','01 · AUTO MODEL ROUTING','api-eyebrow'),

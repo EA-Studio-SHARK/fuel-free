@@ -4,7 +4,7 @@
   <p>从一天的用量高峰追到具体回合，看清输入、缓存和输出各占多少。<br>在本机核对预估费用，按需精简重复的工具输出。</p>
   <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe"><img src="assets/get-zh.png" width="194" alt="下载 Windows 版"></a>&nbsp;&nbsp;
   <a href="#macos"><img src="assets/mac-zh.png" width="180" alt="macOS 安装指南"></a>
-  <p><sub>Windows x64 安装器未签名　·　macOS 手动安装，待实机验证</sub></p>
+  <p><sub>Windows x64 安装器未签名　·　macOS 通用 DMG 候选版</sub></p>
   <p><a href="README.md">English</a>　 ·　 <a href="docs/user-guide.zh.md">使用指南</a>　 ·　 <a href="https://anyall.cc/">官网</a>　 ·　 <a href="https://qm.qq.com/q/CSPSaYGIpi">QQ 交流群</a></p>
 </div>
 
@@ -63,21 +63,15 @@ dsh plugin --profile desktop remove dsh-fuel
 
 ### macOS
 
-**实验性手动安装，尚未在 Mac 实机验证。** 当前提供 Harness 插件包，暂无 DMG 或 PKG。macOS 上 FUEL 会在本机数据库中明文保存自填 API 密钥，建议先只使用官方模型，不在 FUEL 里填写额外密钥。
+**1.1.6-rc.1 候选版 · macOS 13+ · Apple 芯片与 Intel**
 
-1. 启动一次 DeepSeek Harness 桌面版，保存工作，按 Command + Q 退出。升级前先备份数据。
-2. 将 [FUEL 1.1.5 插件包](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/dsh-fuel-1.1.5.tgz) 保存到「下载」，保留原文件名，无需解压。
-3. 在终端确认使用的是[桌面版提供的 dsh](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md#bundled-command-runtime)。若找不到命令，或使用的是 npm 安装的版本，请先按官方说明配置桌面版命令。以下命令仅在校验通过后安装。
+从[分支构建记录](https://github.com/EA-Studio-SHARK/fuel-free/actions/workflows/mac.yml)选择通过的构建，在 Artifacts 下载 FUEL-macOS-universal，解压并核对 SHA256SUMS.txt。下载构建产物需要登录 GitHub。候选版未经 Developer ID 签名和 Apple 公证，如系统阻止打开，请等待公证版。
 
-~~~sh
-cd "$HOME/Downloads" &&
-command -v dsh &&
-printf 'eaf89386b9ca07e3b22bb401bdb1b76cc396e97a105b5c1cbdba193e182fdb2f  dsh-fuel-1.1.5.tgz\n' | shasum -a 256 -c - &&
-dsh plugin --profile desktop add "$PWD/dsh-fuel-1.1.5.tgz" &&
-dsh plugin --profile desktop list
-~~~
+1. 启动一次 DeepSeek Harness 桌面版，保存工作。挂载 DMG 并打开 **FUEL Free Setup**。
+2. 选择「安装或升级」。默认自动打开 Harness，在侧栏进入 FUEL。
+3. 卸载时再次打开安装助手，选择「卸载 FUEL」。历史、备份和钥匙串密钥会保留。
 
-确认列表中有 `dsh-fuel`，重新打开 Harness，在侧栏找到 FUEL。卸载时先退出 Harness，再运行 `dsh plugin --profile desktop remove dsh-fuel` 并重新打开。
+[安装、恢复与钥匙串帮助](docs/mac.zh.md) · 旧版 1.1.5 TGZ 不含 Mac 密钥保护。请勿用旧版读取新配置。
 
 <details>
 <summary><strong>兼容版本与源码构建</strong></summary>
@@ -90,7 +84,7 @@ npm test
 npm pack
 ~~~
 
-源码构建产物名为 dsh-fuel-1.1.5.tgz。
+源码构建产物名为 dsh-fuel-1.1.6-rc.1.tgz。Mac 需安装 Xcode 命令行工具，在 macOS 下完成 npm ci 和 npm run build 后运行 bash scripts/macos/build.sh。
 
 </details>
 
@@ -101,7 +95,7 @@ npm pack
 <details>
 <summary><strong>本机数据、API 密钥与计费依据</strong></summary>
 
-用量与配置主要保存在所选 profile 的本机 SQLite。Windows 中 FUEL 数据库内的 API Key 使用当前系统用户 DPAPI 保护，其他系统当前仍明文保存。主动写入外部客户端的配置和备份可能含明文 Key 或本地网关令牌；旧数据库页和备份也可能留有旧明文。界面遮盖或脱敏导出不保护这些副本，参见[数据留存与清理](docs/data-lifecycle.zh.md)。
+用量与配置主要保存在所选 profile 的本机 SQLite。Windows 中 FUEL 数据库内的 API Key 使用当前系统用户 DPAPI 保护，macOS 候选版使用钥匙串保护，其他平台仍明文保存。主动写入外部客户端的配置和备份可能含明文 Key 或本地网关令牌；旧数据库页和备份也可能留有旧明文。界面遮盖或脱敏导出不保护这些副本，参见[数据留存与清理](docs/data-lifecycle.zh.md)。
 
 配置自己的 API 时，请求内容与鉴权会发送至你选择的端点，先核对来源与数据处理方式。不要在问题反馈中提交密钥、完整数据库、私人项目或完整会话。
 

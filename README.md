@@ -4,7 +4,7 @@
   <p>Trace a spike in daily usage to a single turn. See how much came from input, cache reads and output.<br>Check estimated costs locally and trim repetitive tool output when it gets in the way.</p>
   <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe"><img src="assets/get-en.png" width="210" alt="Download for Windows"></a>&nbsp;&nbsp;
   <a href="#macos"><img src="assets/mac-en.png" width="182" alt="macOS setup guide"></a>
-  <p><sub>Windows x64 · Unsigned installer　 /　 macOS · Manual installation, untested</sub></p>
+  <p><sub>Windows x64 · Unsigned installer　 /　 macOS · Universal DMG candidate</sub></p>
   <p><a href="README.zh.md">简体中文</a>　 ·　 <a href="docs/user-guide.zh.md">Guide</a>　 ·　 <a href="https://anyall.cc/">Website</a>　 ·　 <a href="https://qm.qq.com/q/CSPSaYGIpi">QQ community</a></p>
 </div>
 
@@ -63,21 +63,15 @@ dsh plugin --profile desktop remove dsh-fuel
 
 ### macOS
 
-**Experimental manual installation. Untested on Mac.** This is a Harness plugin package. There is no DMG or PKG. On macOS, FUEL stores custom API keys in plaintext in its local database. Start with official models and leave custom keys blank.
+**1.1.6-rc.1 candidate · macOS 13+ · Apple silicon and Intel**
 
-1. Launch DeepSeek Harness Desktop once. Save your work and quit with Command + Q. Back up your data before upgrading.
-2. Save the [FUEL 1.1.5 plugin](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/dsh-fuel-1.1.5.tgz) to Downloads. Keep the original filename and leave the archive intact.
-3. Use [Desktop’s bundled dsh](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/desktop/README.md#bundled-command-runtime) in Terminal. If it is missing or points to an npm installation, set up the Desktop command first. Installation proceeds only after the checksum passes.
+Download FUEL-macOS-universal from the Artifacts section of a successful [branch build](https://github.com/EA-Studio-SHARK/fuel-free/actions/workflows/mac.yml) while signed in. Extract it and verify SHA256SUMS.txt. This candidate lacks Apple Developer ID signing and notarization. If macOS blocks launch, wait for a notarized build.
 
-~~~sh
-cd "$HOME/Downloads" &&
-command -v dsh &&
-printf 'eaf89386b9ca07e3b22bb401bdb1b76cc396e97a105b5c1cbdba193e182fdb2f  dsh-fuel-1.1.5.tgz\n' | shasum -a 256 -c - &&
-dsh plugin --profile desktop add "$PWD/dsh-fuel-1.1.5.tgz" &&
-dsh plugin --profile desktop list
-~~~
+1. Launch DeepSeek Harness Desktop once and save your work. Mount the DMG and open **FUEL Free Setup**.
+2. Choose **安装或升级** to install or upgrade. Harness reopens by default. Select FUEL in the sidebar.
+3. To uninstall, reopen Setup and choose **卸载 FUEL**. History, backups and the Keychain encryption key are retained.
 
-Look for `dsh-fuel` in the list, then reopen Harness and select FUEL in the sidebar. To uninstall, quit Harness, run `dsh plugin --profile desktop remove dsh-fuel` and reopen Harness.
+[Installation and recovery notes in Chinese](docs/mac.zh.md) · The older 1.1.5 TGZ lacks Mac key protection. Avoid opening upgraded settings with older versions.
 
 <details>
 <summary><strong>Compatibility and building from source</strong></summary>
@@ -90,7 +84,7 @@ npm test
 npm pack
 ~~~
 
-The locally built package is named dsh-fuel-1.1.5.tgz.
+The locally built package is named dsh-fuel-1.1.6-rc.1.tgz. Building the Mac package requires Xcode command line tools on macOS. After npm ci and npm run build, run bash scripts/macos/build.sh.
 
 </details>
 
@@ -101,7 +95,7 @@ Usage depends on host reporting and configured rates. Alerts cannot enforce a ha
 <details>
 <summary><strong>Local data, API keys and pricing</strong></summary>
 
-Usage and configuration are primarily stored in SQLite under the selected local profile. FUEL database API keys use current-user DPAPI protection on Windows; other platforms currently retain plaintext. External client configuration and backups may contain plaintext keys or local gateway tokens. Old database pages and backups may retain earlier plaintext. UI masking and redacted exports do not protect these copies. See [data lifecycle](docs/data-lifecycle.zh.md).
+Usage and configuration are primarily stored in SQLite under the selected local profile. FUEL database API keys use current-user DPAPI protection on Windows; the macOS candidate uses Keychain. Remaining platforms retain plaintext. External client configuration and backups may contain plaintext keys or local gateway tokens. Old database pages and backups may retain earlier plaintext. UI masking and redacted exports do not protect these copies. See [data lifecycle](docs/data-lifecycle.zh.md).
 
 When you configure an API, authentication and request content go to your selected endpoint. Check its source and data handling. Do not attach credentials, full databases, private projects or complete conversations to issue reports.
 

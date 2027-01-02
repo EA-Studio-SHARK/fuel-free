@@ -8,7 +8,11 @@ let blue = NSColor(srgbRed: 0.15, green: 0.32, blue: 0.91, alpha: 1)
 let muted = NSColor(srgbRed: 0.28, green: 0.33, blue: 0.42, alpha: 1)
 let line = NSColor(srgbRed: 0.88, green: 0.90, blue: 0.94, alpha: 1)
 let fuelVersion = Bundle.main.object(forInfoDictionaryKey: "FuelVersion") as! String
-final class Canvas: NSView { override var isFlipped: Bool { true } }
+final class Canvas: NSView {
+    override var isFlipped: Bool { true }
+    override var isOpaque: Bool { true }
+    override func draw(_ rect:NSRect){ NSColor.white.setFill(); rect.fill() }
+}
 
 final class Setup: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let view = Canvas(frame: NSRect(x:0,y:0,width:632,height:526))
@@ -76,7 +80,7 @@ final class Setup: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         label("安装前须知",30,113,500,32,20,ink,true)
         label("安装器会校验插件包，备份指定配置和 FUEL 数据，再更新当前用户的 desktop 配置。",30,151,572,50,16,muted)
-        label("用量与设置主要保存在本机。密钥由系统钥匙串保护，旧备份可能含明文。模型调用由服务商计费。安装无需激活或加群。",30,205,572,50,16,muted)
+        label("用量与设置保存在本机。API 密钥由钥匙串保护，旧备份可能含明文。模型调用由服务商计费，无需激活或加群。",30,205,572,50,16,muted)
         button("隐私与开源声明",18,253,148,#selector(privacy))
         button("安装与故障帮助",170,253,148,#selector(help))
         status = label("",30,318,572,64,16)

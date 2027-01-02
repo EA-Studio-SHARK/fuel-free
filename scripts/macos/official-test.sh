@@ -3,9 +3,9 @@
 set -euo pipefail
 tmp=$(mktemp -d)
 export DSH_HOME="$tmp/home"
-export TEST_PATH="$PATH"
+export TEST_PATH="$tmp/node_modules/.bin:$PATH"
 export OFFICIAL="$tmp/node_modules/.bin/dsh"
-npm install --no-audit --no-fund --prefix "$tmp" @deepseek-ai/dsh@0.3.0-rc.4
+npm install --no-audit --no-fund --prefix "$tmp" @deepseek-ai/dsh@0.3.0-rc.4 pnpm@10.28.0
 mkdir -p "$DSH_HOME/profiles/desktop" "$tmp/resources"
 cp scripts/macos/manage.sh "$tmp/resources/"
 cp out/mac/*.tgz "$tmp/resources/plugin.tgz"
@@ -23,7 +23,7 @@ p="$DSH_HOME/profiles/fuelqa"
 mkdir -p "$p/dsh-fuel"
 echo preserved > "$p/dsh-fuel/fixture"
 for op in add add remove; do
-  bash "$tmp/resources/manage.sh" "$op" "$tmp/test-cli"
+  bash -x "$tmp/resources/manage.sh" "$op" "$tmp/test-cli"
   test "$(cat "$p/dsh-fuel/fixture")" = preserved
   if [[ "$op" == add ]]; then
     test -x "$p/node_modules/dsh-fuel/dist/fuel-keychain"

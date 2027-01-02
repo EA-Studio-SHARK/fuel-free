@@ -63,7 +63,7 @@ export function showWelcome({t, force = false}) {
     [t('Free to use', '免费使用'), t('Personally maintained, MIT open source. No activation, payment or QQ membership required.', '个人维护，MIT 开源。无需激活、付费或加入QQ群。')],
     [t('Know where data goes', '了解数据去向'), t('Local usage records and optional REUSE excerpts are stored on this device while the plugin runs. Reused excerpts enter model context. Optional API requests go to your chosen provider. Public pricing checks may contact the fixed official pricing page.', '插件运行时会在本机留存用量记录及可选 REUSE 片段；复用片段会进入模型上下文。可选 API 请求发送至你配置的服务商，自动价格检查可能访问固定官方价格页。')],
     [t('Costs remain estimates', '费用以服务商账单为准'), t('Model calls may cost money. Missing usage or rates remain unknown. FUEL does not guarantee savings or a spending cap.', '模型调用可能收费。缺失用量或费率显示未知；FUEL 不保证节省，也不保证支出封顶。')],
-    [t('Keep credentials private', '保护好密钥和备份'), t('Windows database keys use current-user protection; external client files, old backups and other platforms can retain plaintext. Never post keys or private logs in public.', 'Windows 数据库密钥由当前系统用户保护；外部客户端文件、旧备份及其他系统可能保留明文。不要在群聊或公开反馈中上传密钥和私有日志。')],
+    [t('Keep credentials private', '保护好密钥和备份'), t('Windows uses DPAPI and macOS uses Keychain for saved API keys; external client files, old backups and other platforms can retain plaintext. Never post keys or private logs in public.', 'Windows 使用 DPAPI，macOS 使用钥匙串保护数据库密钥；外部客户端文件、旧备份及其他系统可能保留明文。不要在群聊或公开反馈中上传密钥和私有日志。')],
   ]
   body.append(...points.map(([heading, text]) => append(make('section', null, 'fuel-notice-point'), make('h3', heading), make('p', text))))
   body.append(append(make('details', null, 'fuel-notice-docs'), make('summary', t('Full notices & licenses · 8 documents', '完整说明与开源许可 · 8 项')), ...legalDocuments(t)))
