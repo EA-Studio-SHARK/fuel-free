@@ -12,6 +12,7 @@ function Assert([bool]$Good,[string]$What){if (!$Good){throw $What};Write-Output
 $install=Join-Path $tools 'install-fuel.ps1'
 $remove=Join-Path $tools 'uninstall-fuel.ps1'
 $oldHome=$env:DSH_HOME; $oldCli=$env:DSH_CLI; $oldTest=$env:FUEL_TEST_ROOT; $oldProfile=$env:FUEL_TEST_PROFILE
+$oldPathEnv=$env:Path
 try {
   $env:FUEL_TEST_ROOT=$tmp
   $env:FUEL_TEST_PROFILE='dotqa-isolated-c67533dbca4d434c9505cd7db68375fd'
@@ -54,7 +55,6 @@ exit 0
   & tar.exe -czf $pkg -C (Join-Path $tmp 'pkg') package
   if($LASTEXITCODE){throw 'tar failed'}
   # Reproduce multiple tar.exe resolutions without depending on a Git installation.
-  $oldPathEnv=$env:Path
   Put (Join-Path $tmp 'tar.exe') 'fixture only'
   $env:Path=$oldPathEnv+';'+$tmp
   function Run([string]$Script,[string[]]$Switches,[bool]$ShouldPass,[string]$Label){
@@ -97,8 +97,7 @@ exit 0
   $locked=Join-Path $prof 'dsh-fuel\locked.db'
   Put $locked 'synthetic lock'
   $fh=[IO.File]::Open($locked,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
-  try{ Run $install @('-PackagePath',$pkg) $false 'copy failure aborts install' } finally {
-  if($oldPathEnv){$env:Path=$oldPathEnv}$fh.Dispose()}
+  try{ Run $install @('-PackagePath',$pkg) $false 'copy failure aborts install' } finally {$fh.Dispose()}
   [IO.File]::Delete($locked)
   Assert (@(Get-Content (Join-Path $tmp 'calls.txt')).Count -eq $priorCalls) 'backup failure never reaches CLI'
   $incomplete=@(Get-ChildItem (Join-Path $env:DSH_HOME 'fuel-backups') -Directory | ForEach-Object {Get-Content (Join-Path $_.FullName 'backup-scope.json') -Raw|ConvertFrom-Json} |Where-Object {!$_.complete})
@@ -111,4 +110,4 @@ exit 0
   Assert ((Get-Content (Join-Path $prof 'node_modules\other\fixture.txt') -Raw) -eq 'synthetic-node_modules\other\fixture.txt') 'other plugin survives'
   Assert ((Get-Content (Join-Path $prof 'dsh-fuel\synthetic-data.txt') -Raw) -eq 'synthetic-dsh-fuel\synthetic-data.txt') 'personal fixture survives'
   Write-Output "EVIDENCE $tmp"
-} finally {$env:DSH_HOME=$oldHome;$env:DSH_CLI=$oldCli;$env:FUEL_TEST_ROOT=$oldTest;$env:FUEL_TEST_PROFILE=$oldProfile}
+} finally {$env:Path=$oldPathEnv;$env:DSH_HOME=$oldHome;$env:DSH_CLI=$oldCli;$env:FUEL_TEST_ROOT=$oldTest;$env:FUEL_TEST_PROFILE=$oldProfile}
