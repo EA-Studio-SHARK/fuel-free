@@ -81,7 +81,7 @@
  .fuel-first-grid{display:block}
  .fuel-welcome-community{display:grid;grid-template-columns:108px minmax(0,1fr);gap:6px 12px;text-align:left;padding:14px}
  .fuel-welcome-community .fuel-qr-frame{grid-column:1;grid-row:1/5;width:108px}
- .fuel-welcome-community .fuel-community-actions,.fuel-welcome-community .fuel-notice-status{grid-column:1/-1}
+ .fuel-welcome-community .fuel-community-actions,.fuel-welcome-community .fuel-notice-status,.fuel-welcome-community .fuel-enterprise,.fuel-welcome-community .fuel-welcome-site{grid-column:1/-1}
  .fuel-welcome-community strong{font-size:15px}
  .fuel-notice-footer,.fuel-notice-head{padding:12px 16px}
  .fuel-notice-head h2{font-size:21px}

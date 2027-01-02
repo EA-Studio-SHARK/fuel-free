@@ -19,6 +19,19 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Expose the trusted runner Python in a supported install location
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:LOCALAPPDATA 'Programs/Python'
+          New-Item -ItemType Directory -Force $root | Out-Null
+          $target = Join-Path $root 'Python312'
+          if (!(Test-Path -LiteralPath $target)) {
+            New-Item -ItemType Junction -Path $target -Target $env:pythonLocation | Out-Null
+          }
+          & "$target/python.exe" -ISB -c "import ast"
       - run: npm test
       - name: Build, inspect and test Windows installer
         shell: powershell

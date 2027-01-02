@@ -4,6 +4,7 @@ $ErrorActionPreference='Stop'
 $tools=Split-Path $PSScriptRoot -Parent
 $tmp=Join-Path ([IO.Path]::GetTempPath()) ('fuel-installer-test-'+[guid]::NewGuid().ToString('N'))
 $tmp=Join-Path $tmp 'nested-path-reproduction'
+if ($tmp.Length -lt 106) { $tmp=Join-Path $tmp ('x'*(106-$tmp.Length)) }
 [void][IO.Directory]::CreateDirectory($tmp)
 $utf8=[Text.UTF8Encoding]::new($false)
 function Put([string]$P,[string]$V){[void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($P));[IO.File]::WriteAllText($P,$V,$utf8)}

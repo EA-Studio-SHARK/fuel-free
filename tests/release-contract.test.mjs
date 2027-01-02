@@ -18,3 +18,8 @@ test('enterprise inquiry and voluntary review remain separate from paid activati
   assert.ok(!s.includes('/activate'))
   for(const f of ['README.md','README.zh.md'])assert.ok(read(f).includes('docs/enterprise.md'))
 })
+
+test('narrow onboarding keeps the enterprise and website controls out of the QR column',()=>{
+  const css=read('web/community.css').split('@media(max-width:730px)')[1].split('@media')[0]
+  for(const el of ['fuel-enterprise','fuel-welcome-site'])assert.ok(css.split('\n').some(line=>line.includes(el)&&line.includes('grid-column:1/-1')))
+})

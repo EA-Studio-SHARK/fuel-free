@@ -78,7 +78,7 @@ Verify the [SHA-256 checksum](https://github.com/EA-Studio-SHARK/fuel-free/relea
 <details>
 <summary><strong>Compatibility and building from source</strong></summary>
 
-Node.js ≥24.9.0 is required. Declared Harness versions are 0.2.2-rc.5, 0.3.0-rc.1 0.3.0-rc.4 and 0.4.0-rc.2, as listed in [package.json](package.json). A declared range is not a claim of device testing on every version.
+Node.js ≥24.9.0 is required. Declared Harness versions are 0.2.2-rc.5, 0.3.0-rc.1, 0.3.0-rc.4 and 0.4.0-rc.2, as listed in [package.json](package.json). A declared range is not a claim of device testing on every version.
 
 ~~~sh
 npm ci
