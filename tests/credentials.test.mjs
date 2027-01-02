@@ -49,3 +49,17 @@ test('legacy plaintext is migrated and subsequent relay writes preserve encrypti
     assert.ok(!JSON.stringify(relays.publicList()).includes(scheme))
   } finally {db.close()}
 })
+
+test('a foreign protected value is never treated as an API key', () => {
+  assert.throws(()=>openCredential((win ? 'keychain:' : 'dpapi:')+'v1:AAAA'))
+})
+test('a failed legacy migration leaves the old rows untouched', {skip:!supported}, () => {
+  const db = new FuelStore(':memory:')
+  try {
+    const rows = [{id:'one',chatUrl:'https://example.com',apiKey:plain},
+      {id:'two',chatUrl:'https://example.com',apiKey:scheme+'AAAA'}]
+    db.setting('provider.relays.v1',rows)
+    assert.throws(()=>new RelayStore(db).all())
+    assert.deepEqual(db.setting('provider.relays.v1'),rows)
+  } finally { db.close() }
+})

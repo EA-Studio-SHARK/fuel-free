@@ -25,6 +25,7 @@ final class Setup: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let bar = NSProgressIndicator(frame:NSRect(x:32,y:382,width:568,height:6))
     var busy = false
     var waiting = false
+    var delayed = false
     var timer: Timer?
     var host: URL? {
         let paths = ["/Applications",NSHomeDirectory()+"/Applications"]
@@ -113,6 +114,7 @@ final class Setup: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func ready(_ message:String? = nil){
         timer?.invalidate()
         busy = false
+        delayed = false
         waiting = false
         bar.stopAnimation(nil)
         for b in [primary!,remove!,close!,reopen] { b.isEnabled = true }
@@ -142,7 +144,7 @@ final class Setup: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     @objc func privacy(){document("隐私与开源声明")}
     @objc func help(){document("安装与故障帮助")}
-    @objc func cancel(){ if waiting { ready("已取消后续操作。已经发出的退出请求无法撤回。") } else if !busy { window.close() } }
+    @objc func cancel(){ if waiting { ready("已取消后续操作。已经发出的退出请求无法撤回。") } else if !busy || delayed { window.close() } }
     @objc func install(){start(false)}
     @objc func uninstall(){
         let a = NSAlert()
@@ -199,10 +201,16 @@ final class Setup: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 }
             }
         }
-        do { try p.run() } catch { ready("无法启动安装任务，请重新获取完整安装包。") }
+        do { try p.run() } catch { ready("无法启动安装任务，请重新获取完整安装包。");return }
+        timer = Timer.scheduledTimer(withTimeInterval:180,repeats:false){ [weak self] _ in
+            guard let s = self, p.isRunning else { return }
+            s.delayed = true
+            s.status.stringValue = "等待超时，尚未确认结果。关闭助手不会中断后台任务。请检查网络，等待任务结束后再打开 Harness，切勿重复安装。"
+            s.close.isEnabled = true
+        }
     }
-    func windowShouldClose(_ sender:NSWindow)->Bool { !busy }
-    func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply { busy ? .terminateCancel : .terminateNow }
+    func windowShouldClose(_ sender:NSWindow)->Bool { !busy || delayed }
+    func applicationShouldTerminate(_ sender:NSApplication)->NSApplication.TerminateReply { busy && !delayed ? .terminateCancel : .terminateNow }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool { true }
 }
 let application = NSApplication.shared

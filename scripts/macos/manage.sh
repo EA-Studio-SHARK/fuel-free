@@ -40,8 +40,11 @@ else
   "$cli" plugin --profile desktop remove dsh-fuel || exit 16
 fi
 "$cli" plugin --profile desktop list >"$backup/after.txt" || exit 17
+installed="$profile/node_modules/dsh-fuel"
 if grep -Eq '(^|[^[:alnum:]_-])dsh-fuel([^[:alnum:]_-]|$)' "$backup/after.txt"; then
-  [[ "$operation" == add ]] || exit 17
+  [[ "$operation" == add && -x "$installed/dist/fuel-keychain" ]] || exit 17
+  actual=$(/usr/bin/plutil -extract version raw -o - "$installed/package.json") || exit 17
+  [[ "$actual" == "$(cat version.txt)" ]] || exit 17
 else
-  [[ "$operation" == remove ]] || exit 17
+  [[ "$operation" == remove && ! -e "$installed/package.json" ]] || exit 17
 fi

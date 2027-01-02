@@ -12,6 +12,7 @@ mkdir -p "$res" "$bin" "$icons" "$out"
 tgz=$(npm pack --ignore-scripts --pack-destination "$out" --silent)
 cp "$out/$tgz" "$res/plugin.tgz"
 (cd "$res" && shasum -a 256 plugin.tgz > plugin.sha256)
+echo "$version" > "$res/version.txt"
 cp scripts/macos/manage.sh "$res/"
 cp docs/mac.zh.md "$res/安装与故障帮助.txt"
 cat docs/privacy-and-services.zh.md LICENSE docs/*MIT.txt dist/parser/LICENSE.txt dist/parser/ThirdPartyNoticeText.txt > "$res/隐私与开源声明.txt"

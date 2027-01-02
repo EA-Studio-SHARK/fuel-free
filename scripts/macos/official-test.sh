@@ -7,7 +7,8 @@ export TEST_PATH="$tmp/node_modules/.bin:$PATH"
 export OFFICIAL="$tmp/node_modules/.bin/dsh"
 npm install --no-audit --no-fund --prefix "$tmp" @deepseek-ai/dsh@0.3.0-rc.4 pnpm@10.28.0
 mkdir -p "$DSH_HOME/profiles/desktop" "$tmp/resources"
-cp scripts/macos/manage.sh "$tmp/resources/"
+sed 's|profiles/desktop|profiles/fuelqa|g' scripts/macos/manage.sh > "$tmp/resources/manage.sh"
+node -p 'require("./package.json").version' > "$tmp/resources/version.txt"
 cp out/mac/*.tgz "$tmp/resources/plugin.tgz"
 (cd "$tmp/resources" && shasum -a 256 plugin.tgz >plugin.sha256)
 cat > "$tmp/test-cli" <<'EOF'
@@ -22,7 +23,11 @@ chmod +x "$tmp/test-cli"
 p="$DSH_HOME/profiles/fuelqa"
 mkdir -p "$p/dsh-fuel"
 echo preserved > "$p/dsh-fuel/fixture"
-for op in add add remove; do
+curl -fsSL --retry 2 https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/dsh-fuel-1.1.5.tgz -o "$tmp/previous.tgz"
+(cd "$tmp" && echo 'eaf89386b9ca07e3b22bb401bdb1b76cc396e97a105b5c1cbdba193e182fdb2f  previous.tgz' | shasum -a 256 -c -)
+"$tmp/test-cli" plugin --profile desktop add "$tmp/previous.tgz"
+test "$(plutil -extract version raw -o - "$p/node_modules/dsh-fuel/package.json")" = 1.1.5
+for op in add remove add remove; do
   bash -x "$tmp/resources/manage.sh" "$op" "$tmp/test-cli"
   test "$(cat "$p/dsh-fuel/fixture")" = preserved
   if [[ "$op" == add ]]; then
@@ -32,4 +37,4 @@ for op in add add remove; do
     test ! -e "$p/node_modules/dsh-fuel/package.json"
   fi
 done
-echo "Official npm CLI isolated installation, reinstallation and removal passed."
+echo "Official npm CLI isolated 1.1.5 upgrade, fresh installation and removal passed."
