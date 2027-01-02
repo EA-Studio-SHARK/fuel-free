@@ -2,7 +2,8 @@
 [CmdletBinding()]param([string]$Free101Package='')
 $ErrorActionPreference='Stop'
 $tools=Split-Path $PSScriptRoot -Parent
-$tmp=Join-Path ([IO.Path]::GetTempPath()) ('fuel-installer-test-'+[guid]::NewGuid().ToString('N'))
+$tempBase=if($env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_TEMP){$env:RUNNER_TEMP}else{[IO.Path]::GetTempPath()}
+$tmp=Join-Path $tempBase ('fuel-installer-test-'+[guid]::NewGuid().ToString('N'))
 $tmp=Join-Path $tmp 'nested-path-reproduction'
 if ($tmp.Length -lt 106) { $tmp=Join-Path $tmp ('x'*(106-$tmp.Length)) }
 [void][IO.Directory]::CreateDirectory($tmp)
@@ -59,6 +60,7 @@ exit 0
     $status=$LASTEXITCODE
     $ErrorActionPreference='Stop'
     [IO.File]::AppendAllText((Join-Path $tmp 'run.log'),("$Label : $status "+($output -join ' ') +[Environment]::NewLine))
+    if (($status -eq 0) -ne $ShouldPass) { Write-Output ("Synthetic installer $Label returned $status. "+($output -join " ")) }
     Assert (($status -eq 0) -eq $ShouldPass) $Label
   }
   function Sum{Put $manifest ((Get-FileHash $pkg -Algorithm SHA256).Hash+'  '+[IO.Path]::GetFileName($pkg))}
