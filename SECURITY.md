@@ -14,4 +14,4 @@ Provider requests send authentication and contents to the selected endpoint. Aut
 
 For accidental disclosure, revoke/rotate affected provider credentials, restrict further sharing and review controlled copies. Deleting a post or uninstalling FUEL does not revoke a provider key or erase every backup.
 
-See docs/data-lifecycle.zh.md and docs/reporting-and-incidents.zh.md for scoped deletion, rights requests and incident steps. Exact operator identity, private contact and response commitments remain pending real information.
+See docs/data-lifecycle.zh.md and docs/reporting-and-incidents.zh.md for scoped deletion, rights requests and incident steps. This is a personally maintained free open-source project, without a company or paid service. Dedicated private contact and response commitments have not been supplied.

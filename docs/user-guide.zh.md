@@ -1,6 +1,6 @@
 # 个人版操作与恢复
 
-**适用包：dsh-fuel-1.1.1-rc.5.tgz，发布准备版本。** 操作前确认选中的是使用中的 DeepSeek Harness profile。窄屏页签会缩写；下文使用完整中文名。真实任务是否触发精简取决于宿主事件、输入与配置；查看本地页面不等于发起一次模型调用。
+**适用包：dsh-fuel-1.1.1.tgz，发布准备版本。** 操作前确认选中的是使用中的 DeepSeek Harness profile。窄屏页签会缩写；下文使用完整中文名。真实任务是否触发精简取决于宿主事件、输入与配置；查看本地页面不等于发起一次模型调用。
 
 | 想做什么 | 从哪里操作 | 怎么判断结果 / 何时适用 |
 |---|---|---|
@@ -28,7 +28,7 @@
 
 ```powershell
 # 新候选：包与交付方 SHA256SUMS.txt 放同一目录。
-.\install-fuel.ps1 -ProfileName desktop -PackagePath .\dsh-fuel-1.1.1-rc.5.tgz
+.\install-fuel.ps1 -ProfileName desktop -PackagePath .\dsh-fuel-1.1.1.tgz
 # 仅移除插件；先备份，并核对移除结果。
 .\uninstall-fuel.ps1 -ProfileName desktop
 # 明确回退至此前已核验的普通版（只接受已记录的冻结哈希）。

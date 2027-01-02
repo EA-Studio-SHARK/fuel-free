@@ -1,3 +1,7 @@
+# 1.1.1 release preparation
+
+Unify the personal free open-source positioning, confirmed QQ community, privacy boundaries, documentation and stable artifact names. No UI layout changes. Public GitHub release and website deployment remain pending.
+
 # 1.1.1-rc.5 local candidate
 
 Correct privacy and benchmark facts, clarify data lifecycle and external client plaintext boundaries, confirm before changing client files, restrict POSIX client files/backups and reject unsafe linked targets. Add reporting and service scope documentation. Preserve enterprise material outside the prepared public tree. Operator/contact/hosting/rights facts remain pending and are not invented.

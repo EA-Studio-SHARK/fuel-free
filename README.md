@@ -12,7 +12,7 @@ See token usage, cache activity and estimated costs. Locate expensive turns and 
 
 </div>
 
-> Release 1.1.1-rc.5 is prepared locally and has not been published. The download link below becomes available after publication.
+> Release 1.1.1 is prepared locally and has not been published. The download link below becomes available after publication.
 
 ## What you can do
 
@@ -29,13 +29,13 @@ Personal features are free. Joining a community, buying a service, recharging or
 
 ## Windows installation
 
-After publication, download **FUEL-Free-1.1.1-rc.5-Windows.zip** from the [v1.1.1-rc.5 release page](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.1-rc.5). Extract it, save your work, exit Harness, then run “双击安装或升级-FUEL.bat”. The installer verifies the supplied manifest and backs up the specified FUEL data and plugin configuration.
+After publication, download **FUEL-Free-1.1.1-Windows.zip** from the [v1.1.1 release page](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.1). Extract it, save your work, exit Harness, then run “双击安装或升级-FUEL.bat”. The installer verifies the supplied manifest and backs up the specified FUEL data and plugin configuration.
 
 You can also install the matching TGZ manually:
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.1-rc.5.tgz
-dsh plugin --profile desktop add .\dsh-fuel-1.1.1-rc.5.tgz
+Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.1.tgz
+dsh plugin --profile desktop add .\dsh-fuel-1.1.1.tgz
 ~~~
 
 Restart Harness and open **FUEL** from its sidebar. Check model rates in Settings before interpreting costs. Match SHA-256 against both the release page and the supplied SHA256SUMS.txt.
@@ -74,9 +74,11 @@ npm test
 npm pack
 ~~~
 
-The locally built package is named dsh-fuel-1.1.1-rc.5.tgz.
+The locally built package is named dsh-fuel-1.1.1.tgz.
 
 ## Community and services
+
+**An independently maintained personal open-source project. No company or paid service is currently operated.**
 
 [AnyAll website](https://anyall.cc/) · [Issue tracker](https://github.com/EA-Studio-SHARK/fuel-free/issues)
 
@@ -102,3 +104,5 @@ Actual isolated host UI with explicitly labelled synthetic data, not a real invo
 </details>
 
 [Data lifecycle / 数据留存与清理](docs/data-lifecycle.zh.md) · [Service boundaries / 使用边界](docs/service-boundaries.zh.md) · [Reporting / 隐私与安全反馈](docs/reporting-and-incidents.zh.md)
+
+[About this personal project / 关于个人项目](docs/personal-project.zh.md)
