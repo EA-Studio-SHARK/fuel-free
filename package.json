@@ -57,7 +57,6 @@
     "scripts/windows-installer/install-fuel.ps1",
     "scripts/windows-installer/uninstall-fuel.ps1",
     "scripts/windows-installer/fuel-installer-common.ps1",
-    "scripts/windows-installer/*.bat",
     "cordis.patch.yml",
     "README.md",
     "README.zh.md",

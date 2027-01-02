@@ -21,5 +21,6 @@ for(const file of files.filter(s=>s.endsWith('.md'))){
     assert.ok(files.includes(target),file+' -> '+target)
   }
 }
+for(const file of files)assert.match(file,/^[\x20-\x7e]+$/,file)
 for(const file of files)assert.ok(!/(^|\/)(runs|node_modules|\.env|\.git)(\/|$)|\.sqlite|\.pem$/i.test(file),file)
 console.log('Checked',files.length,'files, packaged links, notices and versions.')
