@@ -28,13 +28,13 @@
 
 ## Windows 安装
 
-从 [v1.1.2 下载页](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.2) 获取 **FUEL-Free-1.1.2-Windows.zip**。解压，保存工作并退出 Harness，再运行“双击安装或升级-FUEL.bat”。脚本会校验随包清单、备份指定 FUEL 数据和插件配置。
+从 [v1.1.3 下载页](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.3) 获取 **FUEL-Free-1.1.3-Windows.zip**。解压，保存工作并退出 Harness，再运行“双击安装或升级-FUEL.bat”。脚本会校验随包清单、备份指定 FUEL 数据和插件配置。
 
 也可使用对应 TGZ 手动安装：
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.2.tgz
-dsh plugin --profile desktop add .\dsh-fuel-1.1.2.tgz
+Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.3.tgz
+dsh plugin --profile desktop add .\dsh-fuel-1.1.3.tgz
 ~~~
 
 重启 Harness，在侧栏打开 **FUEL**。先到设置中核对模型费率，再查看自己的会话。SHA-256 应与下载页及包内 SHA256SUMS.txt 一致。
@@ -73,7 +73,7 @@ npm test
 npm pack
 ~~~
 
-源码构建产物名为 dsh-fuel-1.1.2.tgz。
+源码构建产物名为 dsh-fuel-1.1.3.tgz。
 
 ## 社区与服务
 

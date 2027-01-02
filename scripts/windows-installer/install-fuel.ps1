@@ -5,7 +5,7 @@ try {
   $pkg = Test-FuelPackage $PackagePath $RollbackToFree101.IsPresent
   $ctx = Get-FuelContext $ProfileName $SkipProcessCheck.IsPresent
   $before = @(Get-FuelInstalled $ctx)
-  if ($before.Count -gt 1 -or ($before.Count -and ($before[0].Name -cne 'dsh-fuel' -or $before[0].Version -notin @($CandidateVersion,$PreviousCandidateVersion,$FallbackVersion,'1.1.0','1.1.1-rc.3')))) {throw '当前安装不明确或为其他版本；未覆盖。'}
+  if ($before.Count -gt 1 -or ($before.Count -and ($before[0].Name -cne 'dsh-fuel' -or $before[0].Version -notin @($CandidateVersion,$PreviousCandidateVersion,$FallbackVersion,'1.1.1','1.1.0','1.1.1-rc.3')))) {throw '当前安装不明确或为其他版本；未覆盖。'}
   $backup = Save-FuelBackup $ctx
   Invoke-FuelCli $ctx @('add',$pkg.Path)
   $after = @(Get-FuelInstalled $ctx)

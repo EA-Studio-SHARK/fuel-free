@@ -2,7 +2,7 @@
 
 Do not attach keys, private projects, session transcripts, local databases or backups to public issues or QQ groups. Use public or synthetic reproductions for ordinary bugs.
 
-A verified private security/privacy contact has not yet been supplied. Until it is confirmed, submit only a minimal request for a private channel without vulnerability details or personal information. If the repository Security page actually offers GitHub private vulnerability reporting, it may be used; availability has not been verified. Do not invent a mailbox or assume the public group is private.
+GitHub private vulnerability reporting is enabled for EA-Studio-SHARK/fuel-free (verified 2027-01-02). For security or privacy vulnerabilities, use https://github.com/EA-Studio-SHARK/fuel-free/security/advisories/new and verify the recipient before sharing only the necessary redacted details. For other sensitive requests, first ask for a private channel without posting details publicly. No dedicated mailbox or response-time guarantee is provided; the QQ group is public.
 
 Windows FUEL database API keys use DPAPI for the current OS user. Successful access migrates legacy plaintext. Old backups, SQLite free pages and journals can retain earlier plaintext. Other platforms currently retain plaintext keys. This is storage protection, not isolation from programs under the same user.
 
@@ -14,4 +14,4 @@ Provider requests send authentication and contents to the selected endpoint. Aut
 
 For accidental disclosure, revoke/rotate affected provider credentials, restrict further sharing and review controlled copies. Deleting a post or uninstalling FUEL does not revoke a provider key or erase every backup.
 
-See docs/data-lifecycle.zh.md and docs/reporting-and-incidents.zh.md for scoped deletion, rights requests and incident steps. This is a personally maintained free open-source project, without a company or paid service. Dedicated private contact and response commitments have not been supplied.
+See docs/data-lifecycle.zh.md and docs/reporting-and-incidents.zh.md for scoped deletion, rights requests and incident steps. This is a personally maintained free open-source project, without a company or paid service. GitHub private vulnerability reporting is available for security issues; no dedicated mailbox or response-time commitment is offered.

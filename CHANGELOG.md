@@ -1,3 +1,10 @@
+## 1.1.3
+
+- Align Community & help with the existing product typography, spacing and Liquid Glass controls.
+- Replace the promotional hero with task-oriented help links and a visible QQ invitation.
+- Keep first-use actions visible while notices scroll, with all eight local document groups available.
+- Update screenshots, installers and verified GitHub private vulnerability reporting instructions.
+
 ## 1.1.2
 
 - First-use privacy, cost and local open-source license notices with versioned review state.

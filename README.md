@@ -28,13 +28,13 @@ Personal features are free. Joining a community, buying a service, recharging or
 
 ## Windows installation
 
-Download **FUEL-Free-1.1.2-Windows.zip** from the [v1.1.2 release page](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.2). Extract it, save your work, exit Harness, then run “双击安装或升级-FUEL.bat”. The installer verifies the supplied manifest and backs up the specified FUEL data and plugin configuration.
+Download **FUEL-Free-1.1.3-Windows.zip** from the [v1.1.3 release page](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.3). Extract it, save your work, exit Harness, then run “双击安装或升级-FUEL.bat”. The installer verifies the supplied manifest and backs up the specified FUEL data and plugin configuration.
 
 You can also install the matching TGZ manually:
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.2.tgz
-dsh plugin --profile desktop add .\dsh-fuel-1.1.2.tgz
+Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.3.tgz
+dsh plugin --profile desktop add .\dsh-fuel-1.1.3.tgz
 ~~~
 
 Restart Harness and open **FUEL** from its sidebar. Check model rates in Settings before interpreting costs. Match SHA-256 against both the release page and the supplied SHA256SUMS.txt.
@@ -73,7 +73,7 @@ npm test
 npm pack
 ~~~
 
-The locally built package is named dsh-fuel-1.1.2.tgz.
+The locally built package is named dsh-fuel-1.1.3.tgz.
 
 ## Community and services
 
