@@ -106,6 +106,8 @@ function registerWeb(ctx: Parameters<Parameters<Context['inject']>[1]>[0], engin
   for (const [path, file, type] of [
     ['', 'index.html', 'text/html'],
     ['/styles.css', 'styles.css', 'text/css'],
+    ['/community.css', 'community.css', 'text/css'],
+    ['/community.js', 'community.js', 'text/javascript'],
     ['/community-qq.jpg', 'community-qq.jpg', 'image/jpeg'],
 
     ['/summary.js', 'summary.js', 'text/javascript'],
@@ -120,6 +122,21 @@ function registerWeb(ctx: Parameters<Parameters<Context['inject']>[1]>[0], engin
     const content = readFileSync(new URL('../web/' + file, import.meta.url))
     register(path, (req, res) => req.method === 'GET'
       ? send(res, 200, content, (type.startsWith('image/') ? type : type + '; charset=utf-8')) : json(res, 405, { error: 'method' }))
+  }
+  // Fixed local documents only; no user-supplied path or external navigation.
+  for (const [id, file] of [
+    ['privacy', '../docs/data-lifecycle.zh.md'],
+    ['boundaries', '../docs/service-boundaries.zh.md'],
+    ['license', '../LICENSE'],
+    ['inventory', '../docs/third-party-notices.md'],
+    ['glass', '../docs/LiquidGlass-MIT.txt'],
+    ['fingerprint', '../docs/model-fingerprint-MIT.txt'],
+    ['typescript', './parser/LICENSE.txt'],
+    ['third-party', './parser/ThirdPartyNoticeText.txt'],
+  ]) {
+    const content = readFileSync(new URL(file, import.meta.url))
+    register('/legal/' + id, (req, res) => req.method === 'GET'
+      ? send(res, 200, content, 'text/plain; charset=utf-8') : json(res, 405, {error:'method'}))
   }
   const data=local,personalOrg='local-personal'
   let reuseStore:ReuseStore|undefined, reuseEngine:ReuseEngine|undefined, closed=false

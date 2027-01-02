@@ -12,7 +12,6 @@ See token usage, cache activity and estimated costs. Locate expensive turns and 
 
 </div>
 
-> Release 1.1.1 is prepared locally and has not been published. The download link below becomes available after publication.
 
 ## What you can do
 
@@ -29,13 +28,13 @@ Personal features are free. Joining a community, buying a service, recharging or
 
 ## Windows installation
 
-After publication, download **FUEL-Free-1.1.1-Windows.zip** from the [v1.1.1 release page](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.1). Extract it, save your work, exit Harness, then run “双击安装或升级-FUEL.bat”. The installer verifies the supplied manifest and backs up the specified FUEL data and plugin configuration.
+Download **FUEL-Free-1.1.2-Windows.zip** from the [v1.1.2 release page](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.2). Extract it, save your work, exit Harness, then run “双击安装或升级-FUEL.bat”. The installer verifies the supplied manifest and backs up the specified FUEL data and plugin configuration.
 
 You can also install the matching TGZ manually:
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.1.tgz
-dsh plugin --profile desktop add .\dsh-fuel-1.1.1.tgz
+Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.2.tgz
+dsh plugin --profile desktop add .\dsh-fuel-1.1.2.tgz
 ~~~
 
 Restart Harness and open **FUEL** from its sidebar. Check model rates in Settings before interpreting costs. Match SHA-256 against both the release page and the supplied SHA256SUMS.txt.
@@ -74,7 +73,7 @@ npm test
 npm pack
 ~~~
 
-The locally built package is named dsh-fuel-1.1.1.tgz.
+The locally built package is named dsh-fuel-1.1.2.tgz.
 
 ## Community and services
 
@@ -96,7 +95,7 @@ Actual isolated host UI with explicitly labelled synthetic data, not a real invo
 
 [Automatic API pricing / 自动API计价](docs/automatic-pricing.zh.md)
 
-<details>
+<details open>
 <summary>AnyAll FUEL · QQ 1139782541</summary>
 
 <img src="web/community-qq.jpg" width="280" alt="AnyAll FUEL QQ group 1139782541">
@@ -106,3 +105,13 @@ Actual isolated host UI with explicitly labelled synthetic data, not a real invo
 [Data lifecycle / 数据留存与清理](docs/data-lifecycle.zh.md) · [Service boundaries / 使用边界](docs/service-boundaries.zh.md) · [Reporting / 隐私与安全反馈](docs/reporting-and-incidents.zh.md)
 
 [About this personal project / 关于个人项目](docs/personal-project.zh.md)
+
+## First use and community
+
+FUEL shows privacy, cost boundaries, MIT and third-party notices on first open. Review them anytime under Community & help. The review state stays local and is not marketing consent. The QQ invitation is visible by default; [open the official invitation](https://qm.qq.com/q/CSPSaYGIpi) or search **1139782541**. Joining is optional.
+
+Community and first-open notices in the isolated official host, using labeled synthetic usage and no real account data.
+
+![FUEL community](docs/screenshots/community.png)
+
+![FUEL first-open notices](docs/screenshots/welcome.png)

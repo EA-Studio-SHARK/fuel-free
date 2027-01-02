@@ -12,7 +12,6 @@
 
 </div>
 
-> 1.1.1 发布材料准备中，尚未上线。以下下载入口将在正式发布后启用。
 
 ## 能帮你做什么
 
@@ -29,13 +28,13 @@
 
 ## Windows 安装
 
-正式发布后，从 [v1.1.1 下载页](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.1) 获取 **FUEL-Free-1.1.1-Windows.zip**。解压，保存工作并退出 Harness，再运行“双击安装或升级-FUEL.bat”。脚本会校验随包清单、备份指定 FUEL 数据和插件配置。
+从 [v1.1.2 下载页](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.2) 获取 **FUEL-Free-1.1.2-Windows.zip**。解压，保存工作并退出 Harness，再运行“双击安装或升级-FUEL.bat”。脚本会校验随包清单、备份指定 FUEL 数据和插件配置。
 
 也可使用对应 TGZ 手动安装：
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.1.tgz
-dsh plugin --profile desktop add .\dsh-fuel-1.1.1.tgz
+Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.2.tgz
+dsh plugin --profile desktop add .\dsh-fuel-1.1.2.tgz
 ~~~
 
 重启 Harness，在侧栏打开 **FUEL**。先到设置中核对模型费率，再查看自己的会话。SHA-256 应与下载页及包内 SHA256SUMS.txt 一致。
@@ -74,7 +73,7 @@ npm test
 npm pack
 ~~~
 
-源码构建产物名为 dsh-fuel-1.1.1.tgz。
+源码构建产物名为 dsh-fuel-1.1.2.tgz。
 
 ## 社区与服务
 
@@ -96,7 +95,7 @@ FUEL 是独立第三方插件，非 DeepSeek 官方产品。主项目使用 [MIT
 
 [Automatic API pricing / 自动API计价](docs/automatic-pricing.zh.md)
 
-<details>
+<details open>
 <summary>AnyAll FUEL · QQ 1139782541</summary>
 
 <img src="web/community-qq.jpg" width="280" alt="AnyAll FUEL QQ group 1139782541">
@@ -106,3 +105,13 @@ FUEL 是独立第三方插件，非 DeepSeek 官方产品。主项目使用 [MIT
 [Data lifecycle / 数据留存与清理](docs/data-lifecycle.zh.md) · [Service boundaries / 使用边界](docs/service-boundaries.zh.md) · [Reporting / 隐私与安全反馈](docs/reporting-and-incidents.zh.md)
 
 [About this personal project / 关于个人项目](docs/personal-project.zh.md)
+
+## 首次使用与社区
+
+首次打开 FUEL 会展示隐私、费用边界和 MIT / 第三方开源许可说明，之后可在「社区与帮助」重看。本机保存阅读状态，不代表同意营销。QQ群二维码默认展示，也可[打开官方入群邀请](https://qm.qq.com/q/CSPSaYGIpi)或搜索群号 **1139782541**；加群自愿，免费使用无需加入。
+
+新版社区与首次提示：官方隔离宿主，明确标记的模拟用量，无真实账号数据。
+
+![FUEL community](docs/screenshots/community.png)
+
+![FUEL first-open notices](docs/screenshots/welcome.png)

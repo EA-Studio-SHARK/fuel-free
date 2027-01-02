@@ -37,7 +37,7 @@ $mode=$args[3]
 Add-Content -LiteralPath (Join-Path $root 'calls.txt') -Value $mode
 if(Test-Path (Join-Path $root 'fail')){exit 37}
 if($mode -eq 'add'){
-  $v=if([IO.Path]::GetFileName($args[4]) -ceq 'dsh-fuel-1.0.1.tgz'){'1.0.1'}else{'1.1.1'}
+  $v=if([IO.Path]::GetFileName($args[4]) -ceq 'dsh-fuel-1.0.1.tgz'){'1.0.1'}else{'1.1.2'}
   [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
   [IO.File]::WriteAllText($target,('{"name":"dsh-fuel","version":"'+$v+'"}'))
 }elseif($mode -eq 'remove' -and $args[4] -eq 'dsh-fuel'){
@@ -46,9 +46,9 @@ if($mode -eq 'add'){
 exit 0
 '@
   Put $env:DSH_CLI $mock
-  $pkg=Join-Path $tmp 'dsh-fuel-1.1.1.tgz'
+  $pkg=Join-Path $tmp 'dsh-fuel-1.1.2.tgz'
   $manifest=Join-Path $tmp 'SHA256SUMS.txt'
-  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"dsh-fuel","version":"1.1.1"}'
+  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"dsh-fuel","version":"1.1.2"}'
   & tar.exe -czf $pkg -C (Join-Path $tmp 'pkg') package
   if($LASTEXITCODE){throw 'tar failed'}
   function Run([string]$Script,[string[]]$Switches,[bool]$ShouldPass,[string]$Label){
@@ -64,11 +64,11 @@ exit 0
   Put $manifest (('0'*64)+'  '+[IO.Path]::GetFileName($pkg))
   Run $install @('-PackagePath',$pkg) $false 'wrong checksum rejected'
   Sum
-  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"other","version":"1.1.1"}'
+  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"other","version":"1.1.2"}'
   & tar.exe -czf $pkg -C (Join-Path $tmp 'pkg') package; if($LASTEXITCODE){throw 'tar failed'}
   Sum; Run $install @('-PackagePath',$pkg) $false 'wrong internal name rejected'
   Assert (!(Test-Path (Join-Path $tmp 'calls.txt'))) 'all invalid packages rejected before CLI'
-  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"dsh-fuel","version":"1.1.1"}'
+  Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"dsh-fuel","version":"1.1.2"}'
   & tar.exe -czf $pkg -C (Join-Path $tmp 'pkg') package; if($LASTEXITCODE){throw 'tar failed'}
   Sum; Run $install @('-PackagePath',$pkg) $true 'candidate install verified'
   $dirs=@(Get-ChildItem (Join-Path $env:DSH_HOME 'fuel-backups') -Directory)

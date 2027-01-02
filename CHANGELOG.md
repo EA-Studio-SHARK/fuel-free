@@ -1,3 +1,9 @@
+## 1.1.2
+
+- First-use privacy, cost and local open-source license notices with versioned review state.
+- Refined Community & help page, visible QQ invitation and prominent AnyAll/community entry.
+- Existing analytics navigation and Liquid Glass assets preserved.
+
 # 1.1.1 release preparation
 
 Unify the personal free open-source positioning, confirmed QQ community, privacy boundaries, documentation and stable artifact names. No UI layout changes. Public GitHub release and website deployment remain pending.

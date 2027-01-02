@@ -1,3 +1,4 @@
+import {communityPage,showWelcome} from './community.js'
 import {mountGlassTabs,mountGlassButton,mountGlassSelect} from './glass.js'
 import {controlPanel} from './controls.js'
 import {modelPanel} from './models.js'
@@ -8,7 +9,7 @@ const TAB_OVERVIEW = 0, TAB_SESSIONS = 1, TAB_CACHE = 2, TAB_REUSE = 3, TAB_SETT
 const names = [
   ['Usage overview', '用量概览'], ['Session & diagnostics', '会话分析'],
   ['Cache analysis', '缓存分析'], ['REUSE Engine', 'REUSE 引擎'],
-  null, ['Settings', '设置中心'], ['Services & community','服务与社区'],
+  null, ['Settings', '设置中心'], ['Community & help','社区与帮助'],
   ['API Routing','API 路由'],
   ['FUEL Engine','FUEL 引擎'],
 ]
@@ -1560,7 +1561,7 @@ function downloadFile(filename, content, type) {
 function buildAnonymizedReport(data) {
   return {
     exportedAt: new Date().toISOString(),
-    edition:'FUEL Free 1.1.1',
+    edition:'FUEL Free 1.1.2',
     note:'Pseudonymous aggregate report. Route aliases are local to this export; review timestamps and totals before sharing.',
     mode: data.settings.mode,
     retentionDays: data.settings.retentionDays,
@@ -1669,7 +1670,7 @@ function settingsView(data) {
 
   const totalCalls = data.activity?.totals?.callCount
   const totalSessions = data.sessions?.length
-  const editionLabel = t('FUEL Free · 1.1.1','FUEL 免费普通版 · 1.1.1')
+  const editionLabel = t('FUEL Free · 1.1.2','FUEL 免费普通版 · 1.1.2')
   const overviewBar = add(el('section', null, 'settings-hero'),
     add(el('div', null, 'settings-hero-left'),
       add(el('div', null, 'settings-hero-title'), el('strong', editionLabel)),
@@ -1851,7 +1852,7 @@ function settingsView(data) {
     add(el('div',null,'inline'),
       action(t('Engine & routing','本地引擎与 API 路由'),'settings-open-models',()=>goTo(TAB_MODELS),'btn-primary'),
       action(t('Personal REUSE','个人 REUSE'),'settings-open-reuse',()=>goTo(TAB_REUSE),'btn-secondary'),
-      action(t('Services & community','服务与社区'),'settings-open-services',()=>goTo(TAB_SERVICES),'btn-secondary')))
+      action(t('Community & help','社区与帮助'),'settings-open-services',()=>goTo(TAB_SERVICES),'btn-secondary')))
   form.append(overviewBar, add(el('div', null, 'split'),
       add(el('div', null, 'settings-col'), panel(t('Budget alerts', '预算风控与提醒'), budgets), appearance()),
       add(el('div', null, 'settings-side'), runtime, coveragePanel, editionCard)),
@@ -1972,22 +1973,7 @@ function settingsView(data) {
         '默认在本机存储统计和指纹。开启任务记忆后会在本机保存回答片段，复用的片段会进入模型上下文。原始历史保留在 Harness。')))]
 }
 
-function servicesView(){
-  const website=el('a',t('Visit AnyAll ↗','访问 AnyAll 官网 ↗'),'btn-secondary')
-  website.href='https://anyall.cc/';website.target='_blank';website.rel='noopener noreferrer'
-  const qr=el('img')
-  qr.src='dsh-fuel/community-qq.jpg';qr.alt=t('AnyAll FUEL QQ community invitation, group 1139782541','AnyAll FUEL交流群入群二维码，群号1139782541')
-  qr.width=280;qr.style.maxWidth='100%';qr.style.height='auto';qr.loading='lazy'
-  const invitation=add(el('details'),el('summary',t('View QQ group invitation','查看 QQ 群入群二维码')),qr)
-  return [panel(t('Services & community','服务与社区'),
-    el('p',t('FUEL personal features are free and open source.','FUEL 普通版个人功能免费开源。')),
-    el('p',t('Explore AI tools and developer resources. Community availability is listed on the website.','探索 AI 工具与开发者资源，社区开放状态见官网。')),
-    el('p',t('AnyAll FUEL community · QQ group 1139782541. Discuss usage, share ideas and report issues.','AnyAll FUEL交流群 · QQ 群 1139782541，交流用法、反馈问题、分享建议。')),
-    action(t('Copy QQ group number','复制群号'),'copy-qq',async()=>{try{await navigator.clipboard.writeText('1139782541')}catch{alert(t('QQ group number: 1139782541','QQ 群号：1139782541'))}},'btn-secondary'),
-    invitation,
-    el('p',t('Joining is optional. Never share API keys, passwords, databases or complete private logs. Paid services and formal support are not open; no response-time guarantee.','加群自愿，不影响免费使用。请勿发送密钥、密码、数据库或完整私有日志。收费服务和正式客服暂未开放，不承诺即时响应。')),
-    add(el('div',null,'inline'),website,...[['Documentation ↗','使用文档 ↗','https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/user-guide.zh.md'],['Report an issue ↗','提交反馈 ↗','https://github.com/EA-Studio-SHARK/fuel-free/issues'],['Privacy & data ↗','隐私与数据 ↗','https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/data-lifecycle.zh.md'],['Usage boundaries ↗','使用边界 ↗','https://github.com/EA-Studio-SHARK/fuel-free/blob/main/docs/service-boundaries.zh.md']].map(([en,zh,href])=>{const a=el('a',t(en,zh),'btn-secondary');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}))) ]
-}
+function servicesView(){ return communityPage(t) }
 
 let reuseFolderInputEl = null
 let handoffOpen = false
@@ -2485,8 +2471,8 @@ function chrome() {
   const serviceHost=$('#services-control')
   const serviceButton=serviceHost.querySelector('button')??el('button')
   serviceButton.id='services-btn';serviceButton.type='button'
-  serviceButton.textContent=narrow?t('Services','服务'):t('Services & community','服务与社区')
-  serviceButton.setAttribute('aria-label',t('Services & community','服务与社区'))
+  serviceButton.textContent=narrow?t('Community','社区'):t('Community & help','社区与帮助')
+  serviceButton.setAttribute('aria-label',t('Community & help','社区与帮助'))
   if(tab===TAB_SERVICES) serviceButton.setAttribute('aria-current','page');else serviceButton.removeAttribute('aria-current')
   serviceButton.onclick=()=>goTo(TAB_SERVICES)
   if(!serviceButton.parentNode)serviceHost.append(serviceButton)
@@ -2515,6 +2501,7 @@ function chrome() {
   $('#title').textContent = t(...names[tab])
   const pageGuides = [["Find your largest costs by period. Costs use configured rates; your provider bill is authoritative.","按周期查看主要消耗。费用根据配置的费率估算，实际扣费以服务商账单为准。"],["Select a session and turn to locate input growth, long outputs and expensive calls.","选择会话和回合，定位输入增长、长输出和高消耗调用。"],["Compare cache reads with new input. A cache hit can still incur charges.","对比缓存读取和新增输入。缓存命中仍可能产生费用，命中率不等于省费比例。"],["Reuse checked local findings. Confirm file freshness and count any follow-up reads when comparing savings.","复用已核对的本地结论。比较收益时也要计入后续重读，文件变化后应重新核对。"],["",""],["Set model rates first, then budget alerts. Alerts and forecasts do not guarantee a spending cap.","先核对模型费率，再设置预算提醒。提醒和预测不保证支出封顶。"],["Find the official website and current availability.","访问官网，了解当前开放情况。"],["Use your own API credentials, verify connectivity, then choose a route. Compare input, cache and output prices.","使用自己的 API 凭据，先验证连接再选择路由。对比价格时同时查看输入、缓存和输出单价。"],["Start with observation, then compare balanced mode on similar development tasks. Inspect trimming records and task quality.","先观察，再用相近开发任务对比均衡模式。结合精简记录、任务质量与费用判断效果。"]]
   $('#page-guide').textContent = t(...pageGuides[tab])
+  $('#page-guide').hidden = tab === TAB_SERVICES
   $('#fuel-website').textContent = t('AnyAll website ↗','AnyAll 官网 ↗')
   $('#fuel-service-status').textContent=t('QQ community 1139782541 · Free and open source · Paid services are not open.','QQ群 1139782541 · 免费开源 · 收费服务暂未开放。')
   scope.hidden = tab !== TAB_SESSIONS && tab !== TAB_CACHE
@@ -2572,7 +2559,7 @@ function render(force = false) {
     ['Visit the official website for product information.','访问 AnyAll 官网获取产品信息。'],
     ['The local engine works with no relay. Configure a provider only for API routing.','本地引擎无需外接 API；想切换模型路由时再配置服务商。'],
     ['Compare complete tasks, including any rereads and retries.','按完整任务比较，同时计入补读和重试。']]
-  content.prepend(el('p',t(...tips[tab]),'method'))
+  if (tab !== TAB_SERVICES) content.prepend(el('p',t(...tips[tab]),'method'))
   if (key) content.querySelector('[data-key="'+CSS.escape(key)+'"]')?.focus({preventScroll:true})
   else if (opened) content.querySelector('[data-island="'+opened+'"] > summary')?.focus({preventScroll:true})
 }
@@ -2649,6 +2636,7 @@ $('#route').addEventListener('change',e=>{
 })
 adoptTheme()
 chrome()
+showWelcome({t})
 void refresh()
 document.addEventListener('visibilitychange', () => {
   clearTimeout(refreshTimer)
