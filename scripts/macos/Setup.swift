@@ -7,7 +7,7 @@ let ink = NSColor(srgbRed: 0.09, green: 0.10, blue: 0.13, alpha: 1)
 let blue = NSColor(srgbRed: 0.15, green: 0.32, blue: 0.91, alpha: 1)
 let muted = NSColor(srgbRed: 0.28, green: 0.33, blue: 0.42, alpha: 1)
 let line = NSColor(srgbRed: 0.88, green: 0.90, blue: 0.94, alpha: 1)
-let version = Bundle.main.object(forInfoDictionaryKey: "FuelVersion") as! String
+let fuelVersion = Bundle.main.object(forInfoDictionaryKey: "FuelVersion") as! String
 final class Canvas: NSView { override var isFlipped: Bool { true } }
 
 final class Setup: NSObject, NSApplicationDelegate, NSWindowDelegate {
@@ -66,7 +66,7 @@ final class Setup: NSObject, NSApplicationDelegate, NSWindowDelegate {
         logo.imageScaling = .scaleProportionallyUpOrDown
         view.addSubview(logo)
         label("FUEL Free",99,18,320,37,26,ink,true)
-        label("DeepSeek Harness 插件   /   "+version,100,56,380,28,15,muted)
+        label("DeepSeek Harness 插件   /   "+fuelVersion,100,56,380,28,15,muted)
         label("免费开源",522,37,82,30,17,blue,true)
         for y in [98,300,446] {
             let rule = NSView(frame:NSRect(x:32,y:y,width:568,height:1))
@@ -131,7 +131,10 @@ final class Setup: NSObject, NSApplicationDelegate, NSWindowDelegate {
         body.string = (try? String(contentsOf:resources.appendingPathComponent(name+".txt"),encoding:.utf8)) ?? "无法读取文档，请重新获取安装包。"
         scroll.documentView = body
         window2.contentView = scroll
-        window.beginSheet(window2)
+        window2.isReleasedWhenClosed = false
+        window2.center()
+        window.addChildWindow(window2, ordered:.above)
+        window2.makeKeyAndOrderFront(nil)
     }
     @objc func privacy(){document("隐私与开源声明")}
     @objc func help(){document("安装与故障帮助")}
@@ -183,7 +186,7 @@ final class Setup: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     self.ready(reasons[code] ?? "操作未完成（\(code)）。请检查磁盘空间、文件权限与备份。")
                 } else if deleting { self.ready("已卸载 FUEL，历史、备份和钥匙串密钥已保留。") }
                 else {
-                    self.ready("已安装 FUEL Free "+version+"。请在 Harness 侧栏打开 FUEL。")
+                    self.ready("已安装 FUEL Free "+fuelVersion+"。请在 Harness 侧栏打开 FUEL。")
                     if self.reopen.state == .on {
                         NSWorkspace.shared.openApplication(at:app,configuration:.init()){ _,err in
                             if err != nil { DispatchQueue.main.async { self.ready("已安装。请手动打开 DeepSeek Harness。") } }

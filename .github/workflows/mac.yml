@@ -29,3 +29,5 @@ jobs:
           retention-days: 14
       - name: Plugin regression suite
         run: node --test tests/*.test.mjs
+      - name: Official CLI on isolated profile
+        run: bash scripts/macos/official-test.sh
