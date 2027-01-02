@@ -28,6 +28,10 @@
 
 ## Windows 安装
 
+**拿到图形安装包时**，请保存工作、完全退出 Harness，双击 **FUEL-Free-1.1.3-Setup.exe**，阅读隐私与许可说明，选择「安装或升级」。看到成功提示后重新打开 Harness，在侧栏进入 FUEL。卸载也用同一个 EXE。此安装器为 Windows x64 本地构建，未签名，请核实来源和校验值。参阅[图文安装与故障指南（下载后打开 HTML）](docs/windows-setup.zh.html)。
+
+**手动安装备选方式**
+
 从 [v1.1.3 下载页](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.3) 获取 **FUEL-Free-1.1.3-Windows.zip**。解压，保存工作并退出 Harness，再运行“双击安装或升级-FUEL.bat”。脚本会校验随包清单、备份指定 FUEL 数据和插件配置。
 
 也可使用对应 TGZ 手动安装：

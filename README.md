@@ -28,6 +28,10 @@ Personal features are free. Joining a community, buying a service, recharging or
 
 ## Windows installation
 
+**If you have the graphical installer**, save your work, fully quit Harness and run **FUEL-Free-1.1.3-Setup.exe**. Review the privacy and license information, then select “安装或升级” (install or update). Reopen Harness and select FUEL in the sidebar. Use “卸载插件” in the same EXE to uninstall. This local Windows x64 build is unsigned. Verify the source and checksum first. [Illustrated guide in Chinese (open the HTML locally)](docs/windows-setup.zh.html).
+
+**Manual ZIP alternative**
+
 Download **FUEL-Free-1.1.3-Windows.zip** from the [v1.1.3 release page](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.3). Extract it, save your work, exit Harness, then run “双击安装或升级-FUEL.bat”. The installer verifies the supplied manifest and backs up the specified FUEL data and plugin configuration.
 
 You can also install the matching TGZ manually:
