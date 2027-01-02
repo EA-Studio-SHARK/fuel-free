@@ -1,8 +1,8 @@
 ﻿# Windows PowerShell 5.1+. This file runs only through the entry scripts.
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
-$CandidateVersion = '1.1.4'
-$PreviousCandidateVersion = '1.1.3'
+$CandidateVersion = '1.1.5'
+$PreviousCandidateVersion = '1.1.4'
 $FallbackVersion = '1.0.1'
 $FallbackSHA = 'c06ccadb2cf4ab2b3356e48fb8472505144a247a8caae7436bc1a915f8898c39'
 

@@ -10,6 +10,8 @@
 
 [English](README.md) · [使用指南](docs/user-guide.zh.md) · [隐私与服务状态](docs/privacy-and-services.zh.md) · [第三方许可](docs/third-party-notices.md)
 
+**[下载 Windows x64 安装器](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe)** · [完整 ZIP](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Windows.zip) · [校验值](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/SHA256SUMS.txt)
+
 </div>
 
 
@@ -28,17 +30,17 @@
 
 ## Windows 安装
 
-**拿到图形安装包时**，请保存工作，双击 **FUEL-Free-1.1.4-Setup.exe**，阅读隐私与许可说明，选择「退出并安装」或「安装或升级」。安装器会请求正常退出 Harness，等待结束后自动继续。安装完成默认自动打开 Harness，可取消勾选。在侧栏进入 FUEL，首次欢迎页提供 QQ 群、官网和隐私与开源声明。卸载请打开同一个 EXE，点击左下角「卸载 FUEL」。此安装器为 Windows x64 本地构建，未签名，请核实来源和校验值。参阅[图文安装与故障指南（下载后打开 HTML）](docs/windows-setup.zh.html)。
+请保存工作，双击 **FUEL-Free-1.1.5-Setup.exe**，阅读隐私与许可说明，选择「退出并安装」或「安装或升级」。安装器会请求正常退出 Harness，等待结束后自动继续。安装完成默认自动打开 Harness，可取消勾选。在侧栏进入 FUEL，首次欢迎页提供 QQ 群、官网和隐私与开源声明。卸载请打开同一个 EXE，点击左下角「卸载 FUEL」。此安装器为 Windows x64 版本，未签名，请核实来源和校验值。参阅[图文安装与故障指南（下载后打开 HTML）](docs/windows-setup.zh.html)。
 
-**已发布的 1.1.3 手动包（旧版）**
+**Windows 完整包与手动安装**
 
-从 [v1.1.3 下载页](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.3) 获取 **FUEL-Free-1.1.3-Windows.zip**。解压，保存工作并退出 Harness，再运行“双击安装或升级-FUEL.bat”。脚本会校验随包清单、备份指定 FUEL 数据和插件配置。
+从 [v1.1.5 下载页](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.5) 获取 **FUEL-Free-1.1.5-Windows.zip**。解压，保存工作并退出 Harness，再运行“双击安装或升级-FUEL.bat”。脚本会校验随包清单、备份指定 FUEL 数据和插件配置。
 
 也可使用对应 TGZ 手动安装：
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.3.tgz
-dsh plugin --profile desktop add .\dsh-fuel-1.1.3.tgz
+Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.5.tgz
+dsh plugin --profile desktop add .\dsh-fuel-1.1.5.tgz
 ~~~
 
 重启 Harness，在侧栏打开 **FUEL**。先到设置中核对模型费率，再查看自己的会话。SHA-256 应与下载页及包内 SHA256SUMS.txt 一致。
@@ -77,7 +79,7 @@ npm test
 npm pack
 ~~~
 
-源码构建产物名为 dsh-fuel-1.1.3.tgz。
+源码构建产物名为 dsh-fuel-1.1.5.tgz。
 
 ## 社区与服务
 

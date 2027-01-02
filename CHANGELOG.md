@@ -1,3 +1,9 @@
+## 1.1.5
+
+- Windows x64 图形安装器支持升级、备份和卸载，成功后可自动打开 Harness。未签名。
+- 首次打开同时展示隐私、开源声明、社区和官网。增大界面文字，统一顶部操作按钮尺寸。
+- 支持从公开版 1.1.3 和本地候选 1.1.4 升级。
+
 ## 1.1.3
 
 - Align Community & help with the existing product typography, spacing and Liquid Glass controls.

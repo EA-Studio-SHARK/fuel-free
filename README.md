@@ -10,6 +10,8 @@ See token usage, cache activity and estimated costs. Locate expensive turns and 
 
 [简体中文](README.zh.md) · [User guide (Chinese)](docs/user-guide.zh.md) · [Privacy and service status (Chinese)](docs/privacy-and-services.zh.md) · [Third-party notices](docs/third-party-notices.md)
 
+**[Download Windows x64 installer](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe)** · [Full ZIP](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Windows.zip) · [Checksums](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/SHA256SUMS.txt)
+
 </div>
 
 
@@ -28,17 +30,17 @@ Personal features are free. Joining a community, buying a service, recharging or
 
 ## Windows installation
 
-**If you have the graphical installer**, save your work and run **FUEL-Free-1.1.4-Setup.exe**. Review the privacy and license information, then select “退出并安装” (request a graceful exit and install) or “安装或升级” (install or update). Harness opens after a successful install unless you clear the checkbox. Select FUEL in the sidebar for community links, privacy and licenses. Use “卸载 FUEL” in the same EXE to uninstall. This local Windows x64 build is unsigned. Verify the source and checksum first. [Illustrated guide in Chinese (open the HTML locally)](docs/windows-setup.zh.html).
+Save your work and run **FUEL-Free-1.1.5-Setup.exe**. Review the privacy and license information, then select “退出并安装” (request a graceful exit and install) or “安装或升级” (install or update). Harness opens after a successful install unless you clear the checkbox. Select FUEL in the sidebar for community links, privacy and licenses. Use “卸载 FUEL” in the same EXE to uninstall. This Windows x64 build is unsigned. Verify the source and checksum first. [Illustrated guide in Chinese (open the HTML locally)](docs/windows-setup.zh.html).
 
-**Published 1.1.3 ZIP (previous version)**
+**Windows bundle and manual installation**
 
-Download **FUEL-Free-1.1.3-Windows.zip** from the [v1.1.3 release page](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.3). Extract it, save your work, exit Harness, then run “双击安装或升级-FUEL.bat”. The installer verifies the supplied manifest and backs up the specified FUEL data and plugin configuration.
+Download **FUEL-Free-1.1.5-Windows.zip** from the [v1.1.5 release page](https://github.com/EA-Studio-SHARK/fuel-free/releases/tag/v1.1.5). Extract it, save your work, exit Harness, then run “双击安装或升级-FUEL.bat”. The installer verifies the supplied manifest and backs up the specified FUEL data and plugin configuration.
 
 You can also install the matching TGZ manually:
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.3.tgz
-dsh plugin --profile desktop add .\dsh-fuel-1.1.3.tgz
+Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.5.tgz
+dsh plugin --profile desktop add .\dsh-fuel-1.1.5.tgz
 ~~~
 
 Restart Harness and open **FUEL** from its sidebar. Check model rates in Settings before interpreting costs. Match SHA-256 against both the release page and the supplied SHA256SUMS.txt.
@@ -77,7 +79,7 @@ npm test
 npm pack
 ~~~
 
-The locally built package is named dsh-fuel-1.1.3.tgz.
+The locally built package is named dsh-fuel-1.1.5.tgz.
 
 ## Community and services
 

@@ -1561,7 +1561,7 @@ function downloadFile(filename, content, type) {
 function buildAnonymizedReport(data) {
   return {
     exportedAt: new Date().toISOString(),
-    edition:'FUEL Free 1.1.4',
+    edition:'FUEL Free 1.1.5',
     note:'Pseudonymous aggregate report. Route aliases are local to this export; review timestamps and totals before sharing.',
     mode: data.settings.mode,
     retentionDays: data.settings.retentionDays,
@@ -1670,7 +1670,7 @@ function settingsView(data) {
 
   const totalCalls = data.activity?.totals?.callCount
   const totalSessions = data.sessions?.length
-  const editionLabel = t('FUEL Free · 1.1.4','FUEL 免费普通版 · 1.1.4')
+  const editionLabel = t('FUEL Free · 1.1.5','FUEL 免费普通版 · 1.1.5')
   const overviewBar = add(el('section', null, 'settings-hero'),
     add(el('div', null, 'settings-hero-left'),
       add(el('div', null, 'settings-hero-title'), el('strong', editionLabel)),

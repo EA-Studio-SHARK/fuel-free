@@ -13,12 +13,12 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 [assembly: AssemblyTitle("FUEL Free 安装助手")]
 [assembly: AssemblyProduct("FUEL Free")]
-[assembly: AssemblyVersion("1.1.4.1")]
-[assembly: AssemblyFileVersion("1.1.4.1")]
+[assembly: AssemblyVersion("1.1.5.1")]
+[assembly: AssemblyFileVersion("1.1.5.1")]
 
 class Setup : Form {
-    const string Package="dsh-fuel-1.1.4.tgz";
-    const string Digest="acd7685a59943f40d5f9194057d5b7ce99fcd72b350a9e6fc73389e410a3e84d";
+    const string Package="dsh-fuel-1.1.5.tgz";
+    const string Digest="eaf89386b9ca07e3b22bb401bdb1b76cc396e97a105b5c1cbdba193e182fdb2f";
     static readonly Assembly App=typeof(Setup).Assembly;
     static readonly Color Ink=Color.FromArgb(23,24,29), Gray=Color.FromArgb(82,89,102), Blue=Color.FromArgb(45,84,220);
     readonly Button install, remove;
@@ -55,7 +55,7 @@ class Setup : Form {
         MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;AutoScroll=true;
         Controls.Add(new PictureBox{Bounds=new Rectangle(32,25,52,52),Image=new Icon(Icon,128,128).ToBitmap(),SizeMode=PictureBoxSizeMode.Zoom});
         TextAt("FUEL Free",99,19,260,37,26,Ink,true);
-        TextAt("DeepSeek Harness 插件   /   1.1.4",100,57,375,27,15,Gray,false);
+        TextAt("DeepSeek Harness 插件   /   1.1.5",100,57,375,27,15,Gray,false);
         TextAt("免费开源",490,37,98,29,17,Blue,true);
         foreach(int y in new[]{98,300,446})Controls.Add(new Panel{Bounds=new Rectangle(32,y,568,1),BackColor=Color.FromArgb(228,230,235)});
         TextAt("安装前须知",29,114,305,32,20,Ink,true);
@@ -145,7 +145,7 @@ class Setup : Form {
             await Task.Run(delegate{Execute(uninstall);});
             install.Text="安装或升级";
             status.ForeColor=Color.FromArgb(16,112,76);
-            status.Text=uninstall?"已卸载插件，保留历史与备份。可关闭此窗口。":"已安装 FUEL Free 1.1.4。重新打开 Harness，在侧栏进入 FUEL，核对版本、历史与设置。";
+            status.Text=uninstall?"已卸载插件，保留历史与备份。可关闭此窗口。":"已安装 FUEL Free 1.1.5。重新打开 Harness，在侧栏进入 FUEL，核对版本、历史与设置。";
             if(!uninstall && openHost.Checked){
                 try{
                     var folder=HostDirectory();
