@@ -7,7 +7,7 @@ mkdir -p "$profile/dsh-fuel" "$dir/tools"
 cp scripts/macos/manage.sh "$dir/tools/"
 echo history > "$profile/dsh-fuel/keep"
 echo '{}' > "$profile/package.json"
-echo 1.1.6-rc.1 > "$dir/tools/version.txt"
+echo 1.1.6 > "$dir/tools/version.txt"
 echo fixture > "$dir/tools/plugin.tgz"
 (cd "$dir/tools" && shasum -a 256 plugin.tgz >plugin.sha256)
 cat > "$dir/dsh" <<'EOF'
@@ -18,10 +18,10 @@ installed="$DSH_HOME/profiles/desktop/node_modules/dsh-fuel"
 case "$4" in
 add) test -f "$5"
   mkdir -p "$installed/dist"
-  echo '{"version":"1.1.6-rc.1"}' > "$installed/package.json"
+  echo '{"version":"1.1.6"}' > "$installed/package.json"
   touch "$installed/dist/fuel-keychain"
   chmod +x "$installed/dist/fuel-keychain"
-  echo "dsh-fuel@1.1.6-rc.1" > "$DSH_HOME/state";;
+  echo "dsh-fuel@1.1.6" > "$DSH_HOME/state";;
 remove) test "$5" = dsh-fuel; rm "$installed/package.json"; echo "other" > "$DSH_HOME/state";;
 list) if [[ -f "$DSH_HOME/state" ]]; then cat "$DSH_HOME/state"; else echo 'other'; fi;;
 *) exit 2;;

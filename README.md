@@ -2,9 +2,10 @@
   <img src="assets/social-preview.png" width="100%" alt="FUEL — See where your tokens go.">
   <p><strong>Free, open-source usage and cost tracking for DeepSeek Harness</strong></p>
   <p>Trace a spike in daily usage to a single turn. See how much came from input, cache reads and output.<br>Check estimated costs locally and trim repetitive tool output when it gets in the way.</p>
-  <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe"><img src="assets/get-en.png" width="210" alt="Download for Windows"></a>&nbsp;&nbsp;
-  <a href="#macos"><img src="assets/mac-en.png" width="182" alt="macOS setup guide"></a>
-  <p><sub>Windows x64 · Unsigned installer　 /　 macOS · Universal DMG candidate</sub></p>
+  <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-Setup.exe"><img src="assets/get-en.png" width="210" alt="Download for Windows"></a>&nbsp;&nbsp;
+  <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-macOS-universal.dmg"><img src="assets/mac-en.png" width="210" alt="Download for macOS"></a>
+  <p><sub>1.1.6　·　Windows x64 unsigned　·　macOS 13+ universal, unnotarized</sub></p>
+  <p><a href="#windows">Windows setup</a>　 ·　 <a href="#macos">Mac setup</a>　 ·　 <a href="https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/SHA256SUMS.txt">SHA-256</a></p>
   <p><a href="README.zh.md">简体中文</a>　 ·　 <a href="docs/user-guide.zh.md">Guide</a>　 ·　 <a href="https://anyall.cc/">Website</a>　 ·　 <a href="https://qm.qq.com/q/CSPSaYGIpi">QQ community</a></p>
 </div>
 
@@ -36,21 +37,21 @@ You changed two lines of code, but daily usage doubled. Here’s how to investig
 ### Windows
 
 1. Open DeepSeek Harness Desktop once and save your work.
-2. [Download the installer](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Setup.exe) and verify its [SHA-256 checksum](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/SHA256SUMS.txt). Choose **安装或升级** to install or update, or **退出并安装** to request a graceful exit first.
+2. [Download the installer](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-Setup.exe) and verify its [SHA-256 checksum](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/SHA256SUMS.txt). Choose **安装或升级** to install or update, or **退出并安装** to request a graceful exit first.
 3. Select **FUEL** in the Harness sidebar. Review the privacy and license notices, then check your model rates. No activation or group membership is required.
 
-[Windows bundle with illustrated guide](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/FUEL-Free-1.1.5-Windows.zip) · [First use](docs/first-use.zh.md) · [Releases](https://github.com/EA-Studio-SHARK/fuel-free/releases)
+[Windows bundle with illustrated guide](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-Windows.zip) · [First use](docs/first-use.zh.md) · [Releases](https://github.com/EA-Studio-SHARK/fuel-free/releases)
 
 <details>
 <summary><strong>Windows · Manual installation, removal and recovery</strong></summary>
 
 Run the installer again and select **卸载 FUEL** to uninstall. History and backups stay on disk. Keep the previous package and a separate backup before upgrading. Automatic backups are limited in scope. See the [recovery guide](docs/user-guide.zh.md). For the BAT alternative, quit Harness and extract the complete ZIP first.
 
-For a manual install, [download the TGZ](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.5/dsh-fuel-1.1.5.tgz).
+For a manual install, [download the TGZ](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/dsh-fuel-1.1.6.tgz).
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.5.tgz
-dsh plugin --profile desktop add .\dsh-fuel-1.1.5.tgz
+Get-FileHash -Algorithm SHA256 .\dsh-fuel-1.1.6.tgz
+dsh plugin --profile desktop add .\dsh-fuel-1.1.6.tgz
 ~~~
 
 Run the following command only to uninstall.
@@ -63,9 +64,9 @@ dsh plugin --profile desktop remove dsh-fuel
 
 ### macOS
 
-**1.1.6-rc.1 candidate · macOS 13+ · Apple silicon and Intel**
+**[Download the 1.1.6 universal DMG](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/FUEL-Free-1.1.6-macOS-universal.dmg) · macOS 13+ · Apple silicon and Intel**
 
-Download FUEL-macOS-universal from the Artifacts section of a successful [branch build](https://github.com/EA-Studio-SHARK/fuel-free/actions/workflows/mac.yml) while signed in. Extract it and verify SHA256SUMS.txt. This candidate lacks Apple Developer ID signing and notarization. If macOS blocks launch, wait for a notarized build.
+Verify the [SHA-256 checksum](https://github.com/EA-Studio-SHARK/fuel-free/releases/download/v1.1.6/SHA256SUMS.txt). The installer lacks Apple Developer ID signing and notarization. If blocked, stop and keep system protections enabled. CLI tests used an isolated Apple silicon Mac profile. Intel hardware and automatic quit and relaunch in a signed-in Desktop session remain untested.
 
 1. Launch DeepSeek Harness Desktop once and save your work. Mount the DMG and open **FUEL Free Setup**.
 2. Choose **安装或升级** to install or upgrade. Harness reopens by default. Select FUEL in the sidebar.
@@ -84,7 +85,7 @@ npm test
 npm pack
 ~~~
 
-The locally built package is named dsh-fuel-1.1.6-rc.1.tgz. Building the Mac package requires Xcode command line tools on macOS. After npm ci and npm run build, run bash scripts/macos/build.sh.
+The locally built package is named dsh-fuel-1.1.6.tgz. Building the Mac package requires Xcode command line tools on macOS. After npm ci and npm run build, run bash scripts/macos/build.sh.
 
 </details>
 
@@ -95,7 +96,7 @@ Usage depends on host reporting and configured rates. Alerts cannot enforce a ha
 <details>
 <summary><strong>Local data, API keys and pricing</strong></summary>
 
-Usage and configuration are primarily stored in SQLite under the selected local profile. FUEL database API keys use current-user DPAPI protection on Windows; the macOS candidate uses Keychain. Remaining platforms retain plaintext. External client configuration and backups may contain plaintext keys or local gateway tokens. Old database pages and backups may retain earlier plaintext. UI masking and redacted exports do not protect these copies. See [data lifecycle](docs/data-lifecycle.zh.md).
+Usage and configuration are primarily stored in SQLite under the selected local profile. FUEL database API keys use current-user DPAPI protection on Windows; the macOS build uses Keychain. Remaining platforms retain plaintext. External client configuration and backups may contain plaintext keys or local gateway tokens. Old database pages and backups may retain earlier plaintext. UI masking and redacted exports do not protect these copies. See [data lifecycle](docs/data-lifecycle.zh.md).
 
 When you configure an API, authentication and request content go to your selected endpoint. Check its source and data handling. Do not attach credentials, full databases, private projects or complete conversations to issue reports.
 

@@ -1,10 +1,10 @@
 ﻿param([Parameter(Mandatory)][string]$Package,[Parameter(Mandatory)][string]$OutputDirectory)
 $ErrorActionPreference='Stop'
 $pkg=Get-Item -LiteralPath $Package
-$hash='eaf89386b9ca07e3b22bb401bdb1b76cc396e97a105b5c1cbdba193e182fdb2f'
-if ($pkg.Name -cne 'dsh-fuel-1.1.5.tgz' -or (Get-FileHash -LiteralPath $pkg.FullName).Hash -ne $hash) { throw 'Expected official FUEL 1.1.5 TGZ' }
+$hash='2b422d9eaaf4f00bcf26dcf480401d81b6b26c7f852353965bb1676202c66320'
+if ($pkg.Name -cne 'dsh-fuel-1.1.6.tgz' -or (Get-FileHash -LiteralPath $pkg.FullName).Hash -ne $hash) { throw 'Expected official FUEL 1.1.6 TGZ' }
 $out=[IO.Directory]::CreateDirectory($OutputDirectory).FullName
-$exe=Join-Path $out 'FUEL-Free-1.1.5-Setup.exe'
+$exe=Join-Path $out 'FUEL-Free-1.1.6-Setup.exe'
 $root=(Get-Item $PSScriptRoot).Parent.Parent.FullName
 $tmp=[IO.Directory]::CreateDirectory((Join-Path $out ([guid]::NewGuid().ToString('N')))).FullName
 Add-Type -AssemblyName System.Drawing

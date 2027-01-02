@@ -1,4 +1,4 @@
-name: FUEL macOS candidate
+name: FUEL macOS build
 on:
   push:
     branches: [codex/fuel-macos-116]

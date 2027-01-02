@@ -1,6 +1,6 @@
 {
   "name": "dsh-fuel",
-  "version": "1.1.6-rc.1",
+  "version": "1.1.6",
   "description": "FUEL • Free local usage, cost management, tool controls, personal REUSE and optional BYOK for DeepSeek Harness",
   "type": "module",
   "exports": {

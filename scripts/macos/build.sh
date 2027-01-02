@@ -28,7 +28,7 @@ cat > "$app/Contents/Info.plist" <<EOF
 <key>CFBundleIdentifier</key><string>cc.anyall.fuel.setup</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>FUEL.icns</string>
-<key>CFBundleVersion</key><string>116.1</string>
+<key>CFBundleVersion</key><string>116.2</string>
 <key>CFBundleShortVersionString</key><string>${version%%-*}</string>
 <key>FuelVersion</key><string>$version</string>
 <key>NSHighResolutionCapable</key><true/>

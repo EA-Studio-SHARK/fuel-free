@@ -1,6 +1,8 @@
 FUEL Free · macOS 安装与故障帮助
 
-适用 macOS 13 或更高版本，支持 Apple 芯片与 Intel 的安装助手。宿主本身的系统要求另计。插件声明支持 DeepSeek Harness 0.2.2-rc.5、0.3.0-rc.1、0.3.0-rc.4。本候选尚未经过 Apple Developer ID 签名与公证。若 macOS 阻止打开，请停止安装，等待已公证版本。不要关闭系统安全保护。
+适用 macOS 13 或更高版本，支持 Apple 芯片与 Intel 的安装助手。宿主本身的系统要求另计。插件声明支持 DeepSeek Harness 0.2.2-rc.5、0.3.0-rc.1、0.3.0-rc.4。1.1.6 尚未经过 Apple Developer ID 签名与公证。若 macOS 阻止打开，请停止安装，等待已公证版本。不要关闭系统安全保护。
+
+在 Apple 芯片 Mac 上通过隔离命令行验证。Intel 实机及带登录状态的桌面端退出、重开流程未验证。
 
 安装与升级
 

@@ -103,7 +103,7 @@ async function main(){
       if(method==='initialize'){
         initialized=true
         return reply({protocolVersion:versions.includes(params?.protocolVersion)?params.protocolVersion:versions[0],
-          capabilities:{tools:{}},serverInfo:{name:'dsh-fuel',version:'1.1.5'}})
+          capabilities:{tools:{}},serverInfo:{name:'dsh-fuel',version:'1.1.6'}})
       }
       if(!initialized)return error(id,-32600,'Initialize first')
       if(method==='tools/list')return reply({tools})
