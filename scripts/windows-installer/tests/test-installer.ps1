@@ -2,8 +2,7 @@
 [CmdletBinding()]param([string]$Free101Package='')
 $ErrorActionPreference='Stop'
 $tools=Split-Path $PSScriptRoot -Parent
-$tempBase=if($env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_TEMP){$env:RUNNER_TEMP}else{[IO.Path]::GetTempPath()}
-$tmp=Join-Path $tempBase ('fuel-installer-test-'+[guid]::NewGuid().ToString('N'))
+$tmp=Join-Path ([IO.Path]::GetTempPath()) ('fuel-installer-test-'+[guid]::NewGuid().ToString('N'))
 $tmp=Join-Path $tmp 'nested-path-reproduction'
 if ($tmp.Length -lt 106) { $tmp=Join-Path $tmp ('x'*(106-$tmp.Length)) }
 [void][IO.Directory]::CreateDirectory($tmp)
@@ -54,6 +53,10 @@ exit 0
   Put (Join-Path $tmp 'pkg\package\package.json') '{"name":"dsh-fuel","version":"1.1.7"}'
   & tar.exe -czf $pkg -C (Join-Path $tmp 'pkg') package
   if($LASTEXITCODE){throw 'tar failed'}
+  # Reproduce multiple tar.exe resolutions without depending on a Git installation.
+  $oldPathEnv=$env:Path
+  Put (Join-Path $tmp 'tar.exe') 'fixture only'
+  $env:Path=$oldPathEnv+';'+$tmp
   function Run([string]$Script,[string[]]$Switches,[bool]$ShouldPass,[string]$Label){
     $ErrorActionPreference='Continue'
     $output=& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $Script -ProfileName $env:FUEL_TEST_PROFILE -NonInteractive -SkipProcessCheck @Switches 2>&1
@@ -94,7 +97,8 @@ exit 0
   $locked=Join-Path $prof 'dsh-fuel\locked.db'
   Put $locked 'synthetic lock'
   $fh=[IO.File]::Open($locked,[IO.FileMode]::Open,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
-  try{ Run $install @('-PackagePath',$pkg) $false 'copy failure aborts install' } finally {$fh.Dispose()}
+  try{ Run $install @('-PackagePath',$pkg) $false 'copy failure aborts install' } finally {
+  if($oldPathEnv){$env:Path=$oldPathEnv}$fh.Dispose()}
   [IO.File]::Delete($locked)
   Assert (@(Get-Content (Join-Path $tmp 'calls.txt')).Count -eq $priorCalls) 'backup failure never reaches CLI'
   $incomplete=@(Get-ChildItem (Join-Path $env:DSH_HOME 'fuel-backups') -Directory | ForEach-Object {Get-Content (Join-Path $_.FullName 'backup-scope.json') -Raw|ConvertFrom-Json} |Where-Object {!$_.complete})

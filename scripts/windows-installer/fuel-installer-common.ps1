@@ -60,8 +60,13 @@ function Test-FuelPackage([string]$PackagePath,[bool]$Rollback) {
     $expected = $sums[0].Substring(0,64)
   }
   if ((Get-FileHash -LiteralPath $pkg.FullName -Algorithm SHA256).Hash -ne $expected) {throw 'SHA-256 校验失败，未运行安装。'}
-  $tar = Get-Command 'tar.exe' -CommandType Application -ErrorAction Stop
-  $json = & $tar.Source -xOf $pkg.FullName 'package/package.json'
+  # Git and Windows can both expose tar.exe. Use only the native archive reader.
+  $tar = Join-Path ([Environment]::SystemDirectory) 'tar.exe'
+  if ([Environment]::Is64BitOperatingSystem -and ![Environment]::Is64BitProcess) {
+    $tar = Join-Path $env:SystemRoot 'Sysnative\tar.exe'
+  }
+  if (!(Test-Path -LiteralPath $tar -PathType Leaf)) {throw 'Windows tar.exe is required to verify the package.'}
+  $json = & $tar -xOf $pkg.FullName 'package/package.json'
   if ($LASTEXITCODE -ne 0 -or !$json) {throw '不能验证包内 package.json。'}
   $id = ($json -join [Environment]::NewLine) | ConvertFrom-Json
   if ($id.name -cne 'dsh-fuel' -or $id.version -cne $ver) {throw '包内名称或版本不符。'}
